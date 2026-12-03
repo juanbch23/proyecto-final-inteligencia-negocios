@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "2d1cd67bcd2dcd3ce37b",
   "position": {
-    "x": 26.7,
-    "y": 538.7,
-    "z": 5100,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 5100
+    "x": 864.0,
+    "y": 240.0,
+    "z": 4800,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4800
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Ejecución mediana por categoría en el año elegido",
+                    "value": "Razón PIM / PIA (veces)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

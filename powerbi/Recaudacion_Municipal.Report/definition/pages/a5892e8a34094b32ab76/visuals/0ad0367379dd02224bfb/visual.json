@@ -3,11 +3,11 @@
   "name": "0ad0367379dd02224bfb",
   "position": {
     "x": 25.3,
-    "y": 299.3,
-    "z": 4200,
-    "width": 602.7,
-    "height": 182.7,
-    "tabOrder": 4200
+    "y": 268.0,
+    "z": 4100,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4100
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -42,42 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D2 Indicador A"
+                  "Property": "D2 3.2 A"
                 }
               },
-              "queryRef": "_Medidas.D2 Indicador A",
-              "nativeQueryRef": "Mediana (A)",
-              "displayName": "Mediana (A)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D2 Indicador C"
-                }
-              },
-              "queryRef": "_Medidas.D2 Indicador C",
-              "nativeQueryRef": "Meta (C)",
-              "displayName": "Meta (C)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D2 Indicador P"
-                }
-              },
-              "queryRef": "_Medidas.D2 Indicador P",
-              "nativeQueryRef": "Potencial (P)",
-              "displayName": "Potencial (P)"
+              "queryRef": "_Medidas.D2 3.2 A",
+              "nativeQueryRef": "Mediana",
+              "displayName": "Mediana"
             }
           ]
         }
@@ -229,7 +199,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             },
@@ -258,10 +228,10 @@
                 }
               }
             },
-            "labelPrecision": {
+            "labelPosition": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "'OutsideEnd'"
                 }
               }
             }
@@ -274,7 +244,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -302,8 +272,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#002147'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color azul"
                     }
                   }
                 }
@@ -311,43 +286,13 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D2 Indicador A"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#B83227'"
-                    }
-                  }
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
                 }
               }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D2 Indicador C"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#38A169'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D2 Indicador P"
+            ]
           }
         }
       ]

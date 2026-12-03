@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "1aaf8c131a46b4396528",
   "position": {
-    "x": 26.7,
-    "y": 538.7,
+    "x": 864.0,
+    "y": 240.0,
     "z": 4800,
-    "width": 600.0,
-    "height": 22.7,
+    "width": 386.7,
+    "height": 26.7,
     "tabOrder": 4800
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Indicador analítico elegido · mediana por categoría",
+                    "value": "3.7 Predial por trabajador (miles de S/, mediana)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

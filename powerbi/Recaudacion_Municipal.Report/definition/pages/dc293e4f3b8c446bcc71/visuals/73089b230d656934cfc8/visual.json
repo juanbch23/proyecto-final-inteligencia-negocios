@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "73089b230d656934cfc8",
   "position": {
-    "x": 26.7,
-    "y": 538.7,
-    "z": 4400,
-    "width": 1226.7,
-    "height": 22.7,
-    "tabOrder": 4400
+    "x": 864.0,
+    "y": 240.0,
+    "z": 4700,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4700
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Todas las prácticas por categoría (% que dice Sí)",
+                    "value": "Prácticas RENAMU por categoría (% que la tiene)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

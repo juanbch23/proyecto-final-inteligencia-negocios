@@ -97,4 +97,4 @@ Sin cambios: 1.874 municipalidades RENAMU, A = 74, B = 122, C = 42, D = 129, eje
 
 **Power BI:** listo en `powerbi/Recaudacion_Municipal.pbip` (6 páginas, mismos indicadores que los HTML).
 Se abre con `powerbibrir_powerbi.ps1 -actualizar`, que pone la ruta de cada PC automáticamente.
-`tests/verificar_powerbi.py` comprueba con DAX todas las opciones de los filtros: 9224 de 9224 cuadran.
+`tests/verificar_powerbi.py` comprueba con DAX todas las opciones de los filtros: 10934 de 10934 cuadran.

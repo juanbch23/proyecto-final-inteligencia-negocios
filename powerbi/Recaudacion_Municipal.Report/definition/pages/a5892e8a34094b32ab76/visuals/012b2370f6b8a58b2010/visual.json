@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "012b2370f6b8a58b2010",
   "position": {
-    "x": 25.3,
-    "y": 562.7,
-    "z": 4900,
-    "width": 602.7,
-    "height": 220.0,
-    "tabOrder": 4900
+    "x": 442.7,
+    "y": 268.0,
+    "z": 4500,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4500
   },
   "visual": {
-    "visualType": "columnChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,15 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Sel Categoría filas"
+                      "Entity": "Cat A-G"
                     }
                   },
-                  "Property": "etiqueta"
+                  "Property": "categoria"
                 }
               },
-              "queryRef": "Sel Categoría filas.etiqueta",
-              "nativeQueryRef": "etiqueta",
-              "displayName": "etiqueta"
+              "queryRef": "Cat A-G.categoria",
+              "nativeQueryRef": "categoria",
+              "displayName": "categoria"
             }
           ]
         },
@@ -42,31 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D2 % ingreso"
+                  "Property": "D2 3.3 A"
                 }
               },
-              "queryRef": "_Medidas.D2 % ingreso",
-              "nativeQueryRef": "% del ingreso",
-              "displayName": "% del ingreso"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_composicion"
-                    }
-                  },
-                  "Property": "componente"
-                }
-              },
-              "queryRef": "mart_composicion.componente",
-              "nativeQueryRef": "componente",
-              "displayName": "componente"
+              "queryRef": "_Medidas.D2 3.3 A",
+              "nativeQueryRef": "Mediana",
+              "displayName": "Mediana"
             }
           ]
         }
@@ -78,10 +59,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Sel Categoría filas"
+                    "Entity": "Cat A-G"
                   }
                 },
-                "Property": "etiqueta"
+                "Property": "categoria"
               }
             },
             "direction": "Ascending"
@@ -148,14 +129,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
             "gridlineShow": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -211,14 +192,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             },
@@ -246,6 +227,13 @@
                   "Value": "1D"
                 }
               }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
+                }
+              }
             }
           }
         }
@@ -256,7 +244,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -274,6 +262,37 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color teal"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
           }
         }
       ]

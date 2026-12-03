@@ -3,11 +3,11 @@
   "name": "2a698de50e98827f3be6",
   "position": {
     "x": 20.0,
-    "y": 902.0,
-    "z": 6400,
+    "y": 694.7,
+    "z": 7300,
     "width": 1240.0,
-    "height": 24.0,
-    "tabOrder": 6400
+    "height": 22.7,
+    "tabOrder": 7300
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: SIAF Ingreso (MEF), NIVEL_GOBIERNO = M sin mancomunidades; 2025–2026 archivo Diario.",
+                    "value": "Fuente: SIAF (MEF), municipalidades (NIVEL_GOBIERNO = M, sin mancomunidades), soles corrientes. Medidas base: PIA, PIM y recaudado.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

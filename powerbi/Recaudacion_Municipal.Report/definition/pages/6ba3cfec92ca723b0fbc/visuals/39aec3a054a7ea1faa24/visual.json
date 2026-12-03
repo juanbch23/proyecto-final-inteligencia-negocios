@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "39aec3a054a7ea1faa24",
   "position": {
-    "x": 26.7,
-    "y": 498.7,
+    "x": 446.7,
+    "y": 240.0,
     "z": 4300,
-    "width": 1226.7,
-    "height": 22.7,
+    "width": 386.7,
+    "height": 26.7,
     "tabOrder": 4300
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Consistencia del predial: SIAF / SISMEPRE (mediana por año)",
+                    "value": "Fuente de la categoría de cada municipalidad",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "787ab968b66d2fccb0ea",
   "position": {
-    "x": 859.1,
-    "y": 149.3,
+    "x": 1029.9,
+    "y": 128.0,
     "z": 3600,
-    "width": 187.1,
-    "height": 22.7,
+    "width": 223.5,
+    "height": 24.0,
     "tabOrder": 3600
   },
   "visual": {
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "COBERTURA",
+                    "value": "Sin dato en F y G",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

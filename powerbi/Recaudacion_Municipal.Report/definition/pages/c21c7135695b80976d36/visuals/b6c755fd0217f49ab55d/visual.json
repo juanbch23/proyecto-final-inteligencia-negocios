@@ -3,11 +3,11 @@
   "name": "b6c755fd0217f49ab55d",
   "position": {
     "x": 20.0,
-    "y": 902.0,
-    "z": 6000,
+    "y": 694.7,
+    "z": 7300,
     "width": 1240.0,
-    "height": 24.0,
-    "tabOrder": 6000
+    "height": 22.7,
+    "tabOrder": 7300
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: SISMEPRE + RENAMU + SIAF; personal tributario RENAMU al 31-12-2021.",
+                    "value": "Fuente: SISMEPRE, SIAF y RENAMU 2021–2022. Terciles del índice calculados en A–E. Soles corrientes.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

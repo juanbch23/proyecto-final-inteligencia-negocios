@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "2b29e2e77feea2b56c8f",
   "position": {
-    "x": 26.7,
-    "y": 235.3,
-    "z": 3400,
-    "width": 391.1,
-    "height": 22.7,
-    "tabOrder": 3400
+    "x": 29.3,
+    "y": 240.0,
+    "z": 3900,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 3900
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Municipalidades RENAMU por categoría",
+                    "value": "Controles de calidad por fuente (último estado)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "8fa3275534375b8b55c7",
   "position": {
-    "x": 26.7,
-    "y": 275.3,
-    "z": 4100,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 4100
+    "x": 29.3,
+    "y": 240.0,
+    "z": 4000,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cobranza mediana por tercil del índice de capacidad (3.8)",
+                    "value": "3.8 Cobranza por nivel del índice (mediana, %)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

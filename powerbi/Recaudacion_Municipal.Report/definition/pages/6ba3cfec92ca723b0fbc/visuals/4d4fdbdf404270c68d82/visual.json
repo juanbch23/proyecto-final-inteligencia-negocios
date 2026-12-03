@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "4d4fdbdf404270c68d82",
   "position": {
-    "x": 25.3,
-    "y": 522.7,
+    "x": 442.7,
+    "y": 268.0,
     "z": 4500,
-    "width": 1229.3,
-    "height": 182.7,
+    "width": 394.7,
+    "height": 274.7,
     "tabOrder": 4500
   },
   "visual": {
-    "visualType": "lineClusteredColumnComboChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,15 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "consistencia_predial"
+                      "Entity": "dim_municipalidad"
                     }
                   },
-                  "Property": "anio"
+                  "Property": "origen_categoria"
                 }
               },
-              "queryRef": "consistencia_predial.anio",
-              "nativeQueryRef": "anio",
-              "displayName": "anio"
+              "queryRef": "dim_municipalidad.origen_categoria",
+              "nativeQueryRef": "origen_categoria",
+              "displayName": "origen_categoria"
             }
           ]
         },
@@ -42,31 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D6 % a 10% (años completos)"
+                  "Property": "D6 Municipalidades por origen"
                 }
               },
-              "queryRef": "_Medidas.D6 % a 10% (años completos)",
-              "nativeQueryRef": "% a ±10 %",
-              "displayName": "% a ±10 %"
-            }
-          ]
-        },
-        "Y2": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D6 Mediana SIAF/SISMEPRE (años completos)"
-                }
-              },
-              "queryRef": "_Medidas.D6 Mediana SIAF/SISMEPRE (años completos)",
-              "nativeQueryRef": "Mediana SIAF/SISMEPRE",
-              "displayName": "Mediana SIAF/SISMEPRE"
+              "queryRef": "_Medidas.D6 Municipalidades por origen",
+              "nativeQueryRef": "Municipalidades",
+              "displayName": "Municipalidades"
             }
           ]
         }
@@ -75,16 +56,16 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "consistencia_predial"
+                    "Entity": "_Medidas"
                   }
                 },
-                "Property": "anio"
+                "Property": "D6 Municipalidades por origen"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ]
       }
@@ -148,14 +129,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
             "gridlineShow": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -201,41 +182,6 @@
                   "Value": "1D"
                 }
               }
-            },
-            "secShow": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "secStart": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "secEnd": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
-            },
-            "start": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "end": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
             }
           }
         }
@@ -246,14 +192,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             },
@@ -281,6 +227,13 @@
                   "Value": "1D"
                 }
               }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
+                }
+              }
             }
           }
         }
@@ -291,7 +244,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -319,8 +272,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#CBD5E0'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color fijo teal"
                     }
                   }
                 }
@@ -328,45 +286,13 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D6 % a 10% (años completos)"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#002147'"
-                    }
-                  }
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
                 }
               }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D6 Mediana SIAF/SISMEPRE (años completos)"
-          }
-        }
-      ],
-      "lineStyles": [
-        {
-          "properties": {
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
-            },
-            "showMarker": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
+            ]
           }
         }
       ]

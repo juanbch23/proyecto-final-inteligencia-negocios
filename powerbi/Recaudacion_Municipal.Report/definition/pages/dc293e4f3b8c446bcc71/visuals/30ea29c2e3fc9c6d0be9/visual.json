@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "30ea29c2e3fc9c6d0be9",
   "position": {
-    "x": 652.0,
-    "y": 299.3,
-    "z": 4200,
-    "width": 602.7,
-    "height": 196.0,
-    "tabOrder": 4200
+    "x": 442.7,
+    "y": 268.0,
+    "z": 4500,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4500
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,15 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Cat A-G"
+                      "Entity": "Prácticas filas"
                     }
                   },
-                  "Property": "categoria"
+                  "Property": "corta"
                 }
               },
-              "queryRef": "Cat A-G.categoria",
-              "nativeQueryRef": "categoria",
-              "displayName": "categoria"
+              "queryRef": "Prácticas filas.corta",
+              "nativeQueryRef": "corta",
+              "displayName": "corta"
             }
           ]
         },
@@ -42,42 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D4 3.9 A"
+                  "Property": "D4 Práctica % Sí"
                 }
               },
-              "queryRef": "_Medidas.D4 3.9 A",
-              "nativeQueryRef": "Índice 3.9",
-              "displayName": "Índice 3.9"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D4 3.9a A"
-                }
-              },
-              "queryRef": "_Medidas.D4 3.9a A",
-              "nativeQueryRef": "RENAMU 3.9a",
-              "displayName": "RENAMU 3.9a"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D4 3.9b A"
-                }
-              },
-              "queryRef": "_Medidas.D4 3.9b A",
-              "nativeQueryRef": "SISMEPRE 3.9b",
-              "displayName": "SISMEPRE 3.9b"
+              "queryRef": "_Medidas.D4 Práctica % Sí",
+              "nativeQueryRef": "% Sí",
+              "displayName": "% Sí"
             }
           ]
         }
@@ -86,16 +56,16 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Cat A-G"
+                    "Entity": "_Medidas"
                   }
                 },
-                "Property": "categoria"
+                "Property": "D4 Práctica % Sí"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ]
       }
@@ -229,7 +199,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             },
@@ -257,6 +227,13 @@
                   "Value": "1D"
                 }
               }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
+                }
+              }
             }
           }
         }
@@ -267,7 +244,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -295,8 +272,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#002147'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color fijo teal"
                     }
                   }
                 }
@@ -304,43 +286,13 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D4 3.9 A"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#2B6CB0'"
-                    }
-                  }
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
                 }
               }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D4 3.9a A"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#38A169'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D4 3.9b A"
+            ]
           }
         }
       ]
@@ -426,5 +378,62 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f4f37e5a3181a36e8da0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Prácticas filas"
+              }
+            },
+            "Property": "fuente"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Prácticas filas",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "fuente"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'SISMEPRE'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

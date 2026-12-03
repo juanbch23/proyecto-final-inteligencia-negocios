@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "b9dd69bca51a80e72273",
   "position": {
-    "x": 652.0,
-    "y": 299.3,
-    "z": 4900,
-    "width": 602.7,
-    "height": 220.0,
-    "tabOrder": 4900
+    "x": 442.7,
+    "y": 268.0,
+    "z": 4600,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4600
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -42,10 +42,25 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D1 PIM serie (millones)"
+                  "Property": "D1 PIA mil M serie"
                 }
               },
-              "queryRef": "_Medidas.D1 PIM serie (millones)",
+              "queryRef": "_Medidas.D1 PIA mil M serie",
+              "nativeQueryRef": "PIA",
+              "displayName": "PIA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "D1 PIM mil M serie"
+                }
+              },
+              "queryRef": "_Medidas.D1 PIM mil M serie",
               "nativeQueryRef": "PIM",
               "displayName": "PIM"
             },
@@ -57,10 +72,10 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D1 Recaudado serie (millones)"
+                  "Property": "D1 Recaudado mil M serie"
                 }
               },
-              "queryRef": "_Medidas.D1 Recaudado serie (millones)",
+              "queryRef": "_Medidas.D1 Recaudado mil M serie",
               "nativeQueryRef": "Recaudado",
               "displayName": "Recaudado"
             }
@@ -125,13 +140,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "axisType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Categorical'"
                 }
               }
             }
@@ -281,7 +289,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#A0AEC0'"
+                      "Value": "'#8A96A3'"
                     }
                   }
                 }
@@ -289,7 +297,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D1 PIM serie (millones)"
+            "metadata": "_Medidas.D1 PIA mil M serie"
           }
         },
         {
@@ -299,7 +307,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#002147'"
+                      "Value": "'#2E6DB4'"
                     }
                   }
                 }
@@ -307,7 +315,25 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D1 Recaudado serie (millones)"
+            "metadata": "_Medidas.D1 PIM mil M serie"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DD8A2E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.D1 Recaudado mil M serie"
           }
         }
       ]
@@ -393,5 +419,62 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "9776d3debd305a592201",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_anio"
+              }
+            },
+            "Property": "es_parcial"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "dim_anio",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "es_parcial"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "false"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

@@ -108,6 +108,12 @@ def d1():
                 control("D1", f"serie {a}|{c}|pct_alcanzan_pim", v["pct_alcanzan_pim"], s.get("alc"))
             if c in CATS:
                 control("D1", f"eje {a}|{c}|mediana", v.get("mediana"), eje.get((int(a), c), {}).get("med"))
+    pp = por(dax("EVALUATE SUMMARIZECOLUMNS(dim_anio[anio], 'Sel Categoría D1'[categoria], \"r\", [D1 PIM/PIA serie])"), "anio", "categoria")
+    pp_todas = por(dax("EVALUATE SUMMARIZECOLUMNS(dim_anio[anio], \"r\", [D1 PIM/PIA serie])"), "anio")
+    for a, cats in J["serie"].items():
+        for c, v in cats.items():
+            f = pp_todas.get(int(a)) if c == "TODAS" else pp.get((int(a), c))
+            control("D1", f"PIM/PIA {a}|{c}", v.get("pim_pia"), (f or {}).get("r"))
     defecto = [a for a in J["anios"] if not J["anios_info"][str(a)]["parcial"]][-1]
     control("D1", "año por defecto", defecto, dax("EVALUATE ROW(\"a\", [D1 Año])")[0]["a"])
 
@@ -141,6 +147,11 @@ def d2():
                 continue
             for co, v in d.items():
                 control("D2", f"composición {tipo}|{c}|{co}", v, comp.get((c, co), {}).get(tipo))
+    ag = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Categoría'[categoria], " + ", ".join(
+        f'"{i}", [D2 {i} agregado]' for i in ("3.2", "3.2b", "3.3", "3.3b", "3.4")) + ")"), "categoria")
+    for c in J["categorias"]:
+        for i in ("3.2", "3.2b", "3.3", "3.3b", "3.4"):
+            control("D2", f"tarjeta agregado {c}|{i}", J["indicadores"][i]["por_cat"][c].get("agregado"), ag.get(c, {}).get(i))
     control("D2", "indicador por defecto", J["indicadores"]["3.2"]["por_cat"]["TOTAL"]["A"],
             dax("EVALUATE ROW(\"a\", [D2 Indicador A])")[0]["a"])
 
@@ -174,7 +185,22 @@ def d3():
                 for campo in ("A", "C", "P", "p25", "p75", "pct_verde", "pct_ambar", "pct_rojo"):
                     control("D3", f"eje {a}|{c}|{campo}", v.get(campo), eje.get((int(a), c), {}).get(campo))
                 control("D3", f"serie {a}|{c}|A", v.get("A"), serie.get((int(a), c), {}).get("A"))
-    defecto = [a for a in J["anios"] if not J["anios_info"][str(a)]["parcial"]][-1]
+    ppt = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Año D3'[anio], 'Sel Categoría'[categoria], \"p10\", [D3 p10], \"p90\", [D3 p90], "
+                  "\"meta\", [D3 Meta C kpi], \"lat\", [D3 Latencia kpi])"), "anio", "categoria")
+    for a, P in J["por_anio"].items():
+        lats = [P[c].get("latencia") for c in CATS if c in P and P[c].get("latencia") is not None]
+        for c, v in P.items():
+            k = ppt.get((int(a), c), {})
+            control("D3", f"tarjeta {a}|{c}|p10", v.get("p10"), k.get("p10"))
+            control("D3", f"tarjeta {a}|{c}|p90", v.get("p90"), k.get("p90"))
+            if c == "TOTAL":
+                meta = None if v.get("A") is None else v["A"] + 0.5 * (v["P"] - v["A"])
+                control("D3", f"tarjeta {a}|TOTAL|meta nacional", meta, k.get("meta"))
+                control("D3", f"tarjeta {a}|TOTAL|mayor latencia", max(lats) if lats else None, k.get("lat"))
+            else:
+                control("D3", f"tarjeta {a}|{c}|meta", v.get("C"), k.get("meta"))
+                control("D3", f"tarjeta {a}|{c}|latencia", v.get("latencia"), k.get("lat"))
+    defecto = 2021 if 2021 in J["anios"] else [a for a in J["anios"] if not J["anios_info"][str(a)]["parcial"]][-1]
     control("D3", "año por defecto", defecto, dax("EVALUATE ROW(\"a\", [D3 Año])")[0]["a"])
 
 
@@ -203,6 +229,16 @@ def d4():
             if c in CATS:
                 control("D4", f"mapa {p['fuente']}·{p['practica']}|{c}", v["pct_si"],
                         mapa.get((p["fuente"], p["practica"], c), {}).get("pct"))
+    tj = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Categoría'[categoria], " + ", ".join(
+        f'"{p}", [D4 % {p}]' for p in ("usa_srtm", "tiene_sist_renta", "personal_exclusivo", "area_coactiva", "pago_linea"))
+        + ", \"n\", [D4 n RENAMU])"), "categoria")
+    for p in J["practicas"]:
+        if p["fuente"] != "RENAMU":
+            continue
+        for c, v in p["por_cat"].items():
+            control("D4", f"tarjeta {p['practica']}|{c}", v["pct_si"], tj.get(c, {}).get(p["practica"]))
+            if p["practica"] == "usa_srtm":
+                control("D4", f"tarjeta n RENAMU|{c}", v["n"], tj.get(c, {}).get("n"))
     control("D4", "n.º de prácticas", len(J["practicas"]), dax("EVALUATE ROW(\"n\", COUNTROWS('Sel Práctica D4'))")[0]["n"])
 
 
@@ -245,6 +281,20 @@ def d5():
                 control("D5", f"{i} {a}|{g}|n", porcat[kc].get("n") or None, f.get("n"))
             for c in CATS:
                 control("D5", f"{i} eje {a}|{c}", porcat[c].get("A"), eje.get((int(a), i, c), {}).get("A"))
+    tj = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Año D5'[anio], 'Sel Grupo D5'[grupo], " + ", ".join(
+        f'"{i}|{c}", [D5 {i} {c}]' for i in ("3.6", "3.7") for c in ("A", "n", "agregado")) + ")"), "anio", "grupo")
+    ej = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Año D5'[anio], 'Cat A-G'[categoria], \"a36\", [D5 3.6 A], \"a37\", [D5 3.7 A])"),
+             "anio", "categoria")
+    for a, O in J["otros"].items():
+        for i in ("3.6", "3.7"):
+            for g in J["grupos"]:
+                kc = "TOTAL" if g == "A-E" else g
+                for campo in ("A", "n", "agregado"):
+                    esp = O[i][kc].get(campo)
+                    control("D5", f"tarjeta {i} {a}|{g}|{campo}", (esp or None) if campo == "n" else esp,
+                            tj.get((int(a), g), {}).get(f"{i}|{campo}"))
+            for c in CATS[:5]:
+                control("D5", f"gráfico {i} {a}|{c}", O[i][c].get("A"), ej.get((int(a), c), {}).get("a" + i.replace(".", "")))
     # puntos del gráfico de dispersión (año y grupo elegidos)
     pts = dax("EVALUATE SUMMARIZECOLUMNS('Sel Año D5'[anio], 'Sel Grupo D5'[grupo], fact_cobranza_capacidad_muni[ubigeo], "
               "\"x\", [D5 Punto índice], \"y\", [D5 Punto cobranza])")
@@ -285,6 +335,49 @@ def d6():
         control("D6", f"consistencia {a}|mediana", v["mediana"], f.get("med"))
         control("D6", f"consistencia {a}|pct_dentro_10", v["pct_dentro_10"], f.get("p10"))
         control("D6", f"consistencia {a}|gráfico sin años parciales", None if v["parcial"] else v["mediana"], f.get("medg"))
+    # --- lo que pide el prototipo (tarjetas, cruce ±5 % por categoría, origen por categoría, controles por fuente)
+    co5 = por(dax("EVALUATE SUMMARIZECOLUMNS(consistencia_predial[anio], \"p5\", [D6 % a 5%])"), "anio")
+    for a, v in J["consistencia_predial"].items():
+        control("D6", f"consistencia {a}|pct_dentro_5", v["pct_dentro_5"], co5.get(int(a), {}).get("p5"))
+    q = J["calidad"]
+    k2 = dax("EVALUATE ROW(\"r\", [D6 Rutas coinciden], \"ri\", [D6 Rutas iguales], \"rc\", [D6 Rutas comparadas], "
+             "\"c\", [D6 SISMEPRE filas en cero], \"b\", [D6 RENAMU celdas en blanco], \"tot\", [D6 Controles total])")[0]
+    control("D6", "tarjeta rutas que coinciden", q["rutas_coinciden"], k2["r"], tol_abs=1e-4)
+    control("D6", "tarjeta rutas: iguales", q["rutas_iguales"], k2["ri"])
+    control("D6", "tarjeta rutas: comparadas", q["rutas_comparadas"], k2["rc"])
+    control("D6", "tarjeta SISMEPRE filas en cero", q["sismepre_filas_cero"], k2["c"], tol_abs=1e-4)
+    control("D6", "tarjeta RENAMU celdas en blanco", q["renamu_celdas_blanco"], k2["b"], tol_abs=1e-4)
+    control("D6", "controles: total", sum(sum(e.values()) for e in J["controles_por_fuente"].values()), k2["tot"])
+    cr = J["cruce_sismepre_siaf"]
+    sel = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Categoría'[categoria], \"n\", [D6 Cruce n], \"p5\", [D6 Cruce % a 5%], "
+                  "\"med\", [D6 Cruce mediana], \"txt\", [D6 Txt cruce valor])"), "categoria")
+    for c in ["TOTAL"] + list("ABCDEFG"):
+        f, v = sel.get(c, {}), cr[c]
+        control("D6", f"cruce {cr['anio']} {c}|n", v["n"], f.get("n"))
+        control("D6", f"cruce {cr['anio']} {c}|pct_dentro_5", v["pct_dentro_5"], f.get("p5"))
+        control("D6", f"cruce {cr['anio']} {c}|mediana", v["mediana"], f.get("med"))
+        control("D6", f"cruce {cr['anio']} {c}|tarjeta sin dato", v["n"] == 0, f.get("txt") == "sin dato")
+    org = por(dax("EVALUATE SUMMARIZECOLUMNS('Sel Categoría'[categoria], dim_municipalidad[fuente_categoria], "
+                  "\"n\", [D6 Municipalidades por origen])"), "categoria", "fuente_categoria")
+    esperado = {("TOTAL", f): n for f, n in cb["por_fuente"].items()}
+    for c, d in cb["por_fuente_categoria"].items():
+        esperado.update({(c, f): n for f, n in d.items()})
+    for (c, f), n in esperado.items():
+        control("D6", f"origen categoría {c}|{f}", n, org.get((c, f), {}).get("n"))
+    control("D6", "origen categoría: celdas con dato", len(esperado), len([r for r in org.values() if r.get("n")]))
+    for c in ["TOTAL"] + list("ABCDEFG"):
+        r = por(dax(f"EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS(dim_categoria[categoria], \"e\", [D6 Municipalidades elegida], "
+                    f"\"o\", [D6 Municipalidades otras]), 'Sel Categoría'[categoria] = \"{c}\")"), "categoria")
+        for k, n in cb["por_categoria"].items():
+            e = n if c in ("TOTAL", k) else None
+            o = None if c in ("TOTAL", k) else n
+            control("D6", f"gráfico categorías sel={c} {k}|elegida", e, r.get(k, {}).get("e"))
+            control("D6", f"gráfico categorías sel={c} {k}|otras", o, r.get(k, {}).get("o"))
+    fu = por(dax("EVALUATE SUMMARIZECOLUMNS(dq_checks[fuente], dq_checks[estado], \"n\", [D6 Controles])"), "fuente", "estado")
+    for f, estados in J["controles_por_fuente"].items():
+        for e, n in estados.items():
+            control("D6", f"controles por fuente {f}|{e}", n, fu.get((f, e), {}).get("n"))
+    control("D6", "controles por fuente: celdas", sum(len(e) for e in J["controles_por_fuente"].values()), len(fu))
     dq = por(dax("EVALUATE SUMMARIZECOLUMNS(dq_checks[capa], dq_checks[estado], \"n\", [D6 Controles])"), "capa", "estado")
     for capa, estados in J["resumen_dq"].items():
         for e, n in estados.items():

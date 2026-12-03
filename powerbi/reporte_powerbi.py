@@ -68,9 +68,9 @@ def M(nombre):
 
 
 class Pagina:
-    def __init__(self, num, nombre, alto):
+    def __init__(self, num, nombre, alto, vista="FitToWidth"):
         self.pid = hashlib.md5(f"recaudacion-pagina-{num}".encode()).hexdigest()[:20]
-        self.nombre, self.alto, self.visuales, self.z = nombre, alto, [], 1000
+        self.nombre, self.alto, self.visuales, self.z, self.vista = nombre, alto, [], 1000, vista
 
     def add(self, clave, tipo, x, y, w, h, query=None, objects=None, vco=None):
         vid = hashlib.md5(f"{self.pid}:{clave}".encode()).hexdigest()[:20]
@@ -97,7 +97,7 @@ class Pagina:
             os.makedirs(os.path.join(vdir, d["name"]))
             escribir_json(os.path.join(vdir, d["name"], "visual.json"), d)
         escribir_json(os.path.join(pdir, "page.json"),
-                      {"$schema": SCHEMA_P, "name": self.pid, "displayName": self.nombre, "displayOption": "FitToWidth",
+                      {"$schema": SCHEMA_P, "name": self.pid, "displayName": self.nombre, "displayOption": self.vista,
                        "height": S(self.alto), "width": S(ANCHO),
                        "objects": {"background": props({"color": solid(BG), "transparency": lit(0)})}})
         print("ok", self.nombre, len(self.visuales), "visuales")
@@ -144,11 +144,13 @@ def kpis(pg, y, lista):
     n = len(lista)
     gap = 16
     w = (ANCHO - 60 - gap * (n - 1)) / n
-    for i, (etq, valor, detalle) in enumerate(lista):
+    for i, item in enumerate(lista):
+        etq, valor, detalle = item[:3]
+        color = item[3] if len(item) > 3 else NAVY
         x = 30 + i * (w + gap)
         caja(pg, f"k{i}_caja", x, y, w, ALTO_KPI)
         texto(pg, f"k{i}_etq", x + 8, y + 4, w - 16, 34, etq.upper(), 8, MUTED, True)
-        tarjeta(pg, f"k{i}_valor", x + 2, y + 28, w - 4, 80, valor, size=17)
+        tarjeta(pg, f"k{i}_valor", x + 2, y + 28, w - 4, 80, valor, size=17, color=color)
         if detalle and detalle.startswith("["):
             tarjeta(pg, f"k{i}_det", x + 2, y + 96, w - 4, 76, detalle[1:-1], size=8, color=SLATE)
         elif detalle:
@@ -162,7 +164,7 @@ def encabezado(pg, num, titulo, subtitulo, slicers):
     caja(pg, "hdr", 30, 20, ANCHO - 60, 126, CARD, LINE, 8)
     caja(pg, "hdr_barra", 30, 20, 9, 126, NAVY, None, 0)
     ancho_txt = ANCHO - 120 - len(slicers) * 270
-    texto(pg, "hdr_meta", 50, 22, ancho_txt, 36, f"Dashboard {num} de 6 · Recaudación municipal (SIAF + SISMEPRE + RENAMU) · datos: capa gold", 8, MUTED)
+    texto(pg, "hdr_meta", 50, 22, ancho_txt, 36, (f"Dashboard {num} de 6" if num <= 6 else "Anexo") + " · Recaudación municipal (SIAF + SISMEPRE + RENAMU) · datos: capa gold", 8, MUTED)
     texto(pg, "hdr_tit", 50, 44, ancho_txt, 60, titulo, 18, NAVY, True)
     texto(pg, "hdr_sub", 50, 96, ancho_txt, 50, subtitulo, 9, "#2D3748", True)
     x = ANCHO - 40 - len(slicers) * 270
@@ -223,7 +225,8 @@ def ejes(categorico=True, valor=True):
 
 
 def grafico(pg, clave, caja_xywh, tipo, categoria, medidas, nombres, colores=None, serie=None, colores_cat=None,
-            etiquetas=True, leyenda=None, precision=None, y2=None, nombres_y2=None, colores_y2=None, color_etiquetas=SLATE):
+            etiquetas=True, leyenda=None, precision=None, y2=None, nombres_y2=None, colores_y2=None, color_etiquetas=SLATE,
+            orden_medida=None, continuo=False):
     x, y, w, h = caja_xywh
     qs = {"Category": {"projections": [proj(categoria)]},
           "Y": {"projections": [proj(M(m), n) for m, n in zip(medidas, nombres)]}}
@@ -231,12 +234,14 @@ def grafico(pg, clave, caja_xywh, tipo, categoria, medidas, nombres, colores=Non
         qs["Series"] = {"projections": [proj(serie)]}
     if y2:
         qs["Y2"] = {"projections": [proj(M(m), n) for m, n in zip(y2, nombres_y2)]}
-    q = {"queryState": qs, "sortDefinition": {"sort": [{"field": campo_ref(categoria), "direction": "Ascending"}]}}
+    orden = ({"field": campo_ref(M(orden_medida)), "direction": "Descending"} if orden_medida
+             else {"field": campo_ref(categoria), "direction": "Ascending"})
+    q = {"queryState": qs, "sortDefinition": {"sort": [orden]}}
     lab = {"show": lit(etiquetas), "fontSize": lit(8), "color": solid(color_etiquetas), "fontFamily": lit(FONT), "labelDisplayUnits": lit(1)}
     if precision is not None:
         lab["labelPrecision"] = lit(precision)
     ley = leyenda if leyenda is not None else (len(medidas) + len(y2 or []) > 1 or bool(serie))
-    obj = {**ejes(valor=not etiquetas or tipo in ("lineChart", "lineClusteredColumnComboChart")), "labels": props(lab),
+    obj = {**ejes(categorico=not continuo, valor=not etiquetas or tipo in ("lineChart", "lineClusteredColumnComboChart")), "labels": props(lab),
            "legend": props({"show": lit(ley), "position": lit("Top"), "fontSize": lit(8)})}
     dp = []
     for m, c in zip(medidas, colores or []):
@@ -318,248 +323,344 @@ def valores_por_defecto():
     DEF["anio_d5"] = 2021 if 2021 in anios else anios[-1]
 
 
+# ================================================================== diseño del prototipo (Dashboards_Recaudacion_v3_9.pptx)
+# Una pantalla 16:9 por dashboard: banner con el hallazgo, botones A–G, 5 tarjetas, 3 gráficos y 4 acciones.
+AZUL, TEAL, NARANJA, ROJO_K, GRIS_B, BANNER, CLARO, PANEL_ACC = (
+    "#2E6DB4", "#1E8C7E", "#DD8A2E", "#C94A4A", "#8A96A3", "#1F3A5F", "#CBD5E0", "#E8EEF6")
+ALTO_PPT = 1080
+
+
+def filtro_visual(campo, valores, excluir=False):
+    """Filtro a nivel de visual (p. ej. ocultar 'TOTAL' en los botones de categoría)."""
+    e, p = partes(campo)
+    vals = [[{"Literal": {"Value": v if v in ("true", "false") else "'" + v + "'"}}] for v in valores]
+    cond = {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": p}}], "Values": vals}}
+    if excluir:
+        cond = {"Not": {"Expression": cond}}
+    return {"name": hashlib.md5(f"{campo}{valores}".encode()).hexdigest()[:20], "field": cref(e, p), "type": "Categorical",
+            "filter": {"Version": 2, "From": [{"Name": "t", "Entity": e, "Type": 0}], "Where": [{"Condition": cond}]}}
+
+
+def con_filtros(pg, vid, filtros):
+    for v in pg.visuales:
+        if v["name"] == vid:
+            v["filterConfig"] = {"filters": filtros}
+
+
+def fila_texto(pg, clave, x, y, w, h, medida, size=10, color=SLATE, bold=False):
+    """Texto o número dinámico alineado a la izquierda (tarjeta nueva de Power BI, sin etiqueta)."""
+    d = {"id": "default"}
+    obj = {"value": [{"properties": {"fontSize": lit(size), "fontColor": solid(color), "fontFamily": lit(FONT), "bold": lit(bold),
+                                     "horizontalAlignment": lit("left"), "textWrap": lit(True), "labelDisplayUnits": lit(1)},
+                      "selector": d}],
+           "label": [{"properties": {"show": lit(False)}, "selector": d}],
+           "layout": [{"properties": {"alignment": lit("left"), "paddingUniform": lit(0), "backgroundShow": lit(False)}, "selector": d}],
+           "accentBar": [{"properties": {"show": lit(False)}, "selector": d}],
+           "fillCustom": [{"properties": {"show": lit(False), "transparency": lit(100)}, "selector": d}],
+           "outline": [{"properties": {"show": lit(False)}, "selector": d}],
+           "padding": [{"properties": {"paddingUniform": lit(0)}, "selector": d}]}
+    return pg.add(clave, "cardVisual", x, y, w, h, query={"queryState": {"Data": {"projections": [proj(M(medida))]}}},
+                  objects=obj)
+
+
+def texto_o_medida(pg, clave, x, y, w, h, valor, size, color, bold=False):
+    if valor.startswith("["):
+        return fila_texto(pg, clave, x, y, w, h, valor[1:-1], size, color, bold)
+    return texto(pg, clave, x, y, w, h, valor, size, color, bold)
+
+
+def banner(pg, num, titulo, subtitulo, meta, botones, nota, anio=None):
+    """botones = (campo, valores a ocultar); anio = (campo, nombre, defecto) para el desplegable de año."""
+    caja(pg, "ban", 30, 18, ANCHO - 60, 152, BANNER, None, 10)
+    texto(pg, "ban_tit", 56, 24, 1020, 64, titulo, 22, "#FFFFFF", True)
+    texto_o_medida(pg, "ban_sub", 60, 86, 1010, 44, subtitulo, 11, "#FFFFFF")
+    texto_o_medida(pg, "ban_meta", 60, 130, 1010, 32, meta, 9, CLARO)
+    texto(pg, "ban_seg", 1330, 24, 545, 30, "Segmentación: categoría de municipalidad", 9, CLARO)
+    campo, ocultar = botones
+    obj = {"data": props({"mode": lit("Basic")}),
+           "general": props({"orientation": lit(1)}),
+           "selection": props({"singleSelect": lit(True), "strictSingleSelect": lit(False), "selectAllCheckboxEnabled": lit(False)}),
+           "items": props({"textSize": lit(11), "fontFamily": lit(FONT), "fontColor": solid(BANNER), "background": solid("#FFFFFF"),
+                           "outline": lit("Frame"), "outlineColor": solid("#FFFFFF"), "bold": lit(True), "padding": lit(2)}),
+           "header": props({"show": lit(False)})}
+    q = {"queryState": {"Values": {"projections": [dict(proj(campo, "Categoría"), active=True)]}},
+         "sortDefinition": {"sort": [{"field": campo_ref(campo), "direction": "Ascending"}]}}
+    vid = pg.add("botones", "slicer", 1330, 52, 545, 62, query=q, objects=obj)
+    if ocultar:
+        con_filtros(pg, vid, [filtro_visual(campo, ocultar, excluir=True)])
+    texto_o_medida(pg, "ban_nota", 1330, 120, 545, 40, nota, 9, CLARO)
+    if anio:
+        campo_a, nombre, defecto = anio
+        segmentador(pg, "f_anio", 1090, 40, 220, 96, campo_a, nombre, defecto)
+        v = pg.visuales[-1]["visual"]["objects"]
+        v["header"][0]["properties"]["fontColor"] = solid("#FFFFFF")
+
+
+def kpis_ppt(pg, lista, y=186):
+    """lista = [(etiqueta o [medida], medida valor, detalle o [medida], color)]"""
+    n, gap = len(lista), 16
+    w = (ANCHO - 60 - gap * (n - 1)) / n
+    for i, (etq, valor, detalle, color) in enumerate(lista):
+        x = 30 + i * (w + gap)
+        caja(pg, f"k{i}_caja", x, y, w, 150, CARD, "#D5DCE6", 4)
+        texto_o_medida(pg, f"k{i}_etq", x + 14, y + 6, w - 24, 36, etq, 11, "#2D3748")
+        fila_texto(pg, f"k{i}_valor", x + 14, y + 40, w - 24, 62, valor, 22 if valor != "D3 Dispersión" else 18, color, True)
+        texto_o_medida(pg, f"k{i}_det", x + 14, y + 104, w - 24, 42, detalle, 9, MUTED)
+
+
+def panel_ppt(pg, clave, i, titulo, nota):
+    """Panel i (0, 1, 2) de la fila de gráficos; devuelve el área del gráfico."""
+    w = (ANCHO - 60 - 2 * 18) / 3
+    x, y, h = 30 + i * (w + 18), 352, 512
+    caja(pg, clave + "_panel", x, y, w, h, CARD, "#D5DCE6", 4)
+    texto(pg, clave + "_tit", x + 14, y + 8, w - 28, 40, titulo, 12, BANNER, True)
+    texto_o_medida(pg, clave + "_nota", x + 14, y + h - 46, w - 28, 42, nota, 9, MUTED)
+    return x + 8, y + 50, w - 16, h - 100
+
+
+def color_resaltado(pg, medida_color):
+    """Colorea cada barra con una medida (resalta la categoría elegida en los botones)."""
+    obj = pg.visuales[-1]["visual"]["objects"]
+    obj["dataPoint"] = [{"properties": {"fill": {"solid": {"color": {"expr": mref("_Medidas", medida_color)}}}},
+                         "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]
+
+
+FIJO = {AZUL: "Color fijo azul", TEAL: "Color fijo teal", NARANJA: "Color fijo naranja"}
+
+
+def barras(pg, clave, area, categoria, medida, nombre, color_medida=None, color=None, tipo="clusteredColumnChart", **kw):
+    vid = grafico(pg, clave, area, tipo, categoria, [medida], [nombre], leyenda=False, **kw)
+    color_medida = color_medida or FIJO[color]
+    lab = pg.visuales[-1]["visual"]["objects"]["labels"][0]["properties"]
+    lab["fontSize"] = lit(10)
+    lab["labelPosition"] = lit("OutsideEnd")
+    if color_medida:
+        color_resaltado(pg, color_medida)
+    return vid
+
+
+def acciones_ppt(pg, items, fuente):
+    y = 878
+    caja(pg, "acc", 30, y, ANCHO - 60, 160, PANEL_ACC, "#D5DCE6", 6)
+    texto(pg, "acc_tit", 50, y + 6, 900, 32, "Acciones y decisiones que habilita este dashboard", 11, BANNER, True)
+    gap = 16
+    w = (ANCHO - 100 - gap * 3) / 4
+    for i, (a, b) in enumerate(items):
+        x = 50 + i * (w + gap)
+        caja(pg, f"acc_{i}_caja", x, y + 40, w, 110, CARD, "#D5DCE6", 2)
+        pg.add(f"acc_{i}_num", "shape", x + 12, y + 58, 36, 36,
+               objects={"shape": props({"tileShape": lit("oval")}),
+                        "fill": [{"properties": {"fillColor": solid(NARANJA), "transparency": lit(0)}, "selector": {"id": "default"}}],
+                        "outline": props({"show": lit(False)})})
+        pg.add(f"acc_{i}_n", "textbox", x + 12, y + 58, 36, 36, objects={"general": props({"paragraphs": [
+            {"textRuns": [{"value": str(i + 1), "textStyle": {"fontFamily": FONT, "fontSize": "10pt", "color": "#FFFFFF", "fontWeight": "bold"}}],
+             "horizontalTextAlignment": "center"}]})})
+        texto(pg, f"acc_{i}_a", x + 58, y + 44, w - 66, 46, a, 9, "#1A202C", True)
+        texto(pg, f"acc_{i}_b", x + 58, y + 90, w - 66, 58, b, 8, MUTED)
+    texto(pg, "pie", 30, y + 164, ANCHO - 60, 34, "Fuente: " + fuente, 8, MUTED)
+
+
+CATS_AE = ["F", "G"]   # para ocultar F y G en los gráficos solo A–E
+
+
 # ================================================================== D1
 def d1():
-    pg = Pagina(1, "1 · Presupuesto vs recaudación", 1410)
-    encabezado(pg, 1, "¿Se recauda lo que se presupuesta?",
-               "Ejecución de ingresos (3.1) = MONTO_RECAUDADO / MONTO_PIM, municipalidades 2009–hoy",
-               [("Sel Año D1[opcion]", "Año", "Último año completo"), ("Sel Categoría D1[categoria]", "Categoría (vacío = todas)", None)])
-    contexto(pg, "D1 Contexto")
-    kpis(pg, 220, [("Ejecución (recaudado / PIM)", "D1 Ejecución", "[D1 Txt ejecución]"),
-                   ("Recaudado (millones S/)", "D1 Recaudado (millones)", "[D1 Txt recaudado]"),
-                   ("PIM (millones S/)", "D1 PIM (millones)", "[D1 Txt PIM]"),
-                   ("Brecha PIM − recaudado (M S/)", "D1 Brecha PIM - recaudado (millones)", "negativo = se recaudó más que el PIM"),
-                   ("Alcanzan su PIM", "D1 Alcanzan PIM", "[D1 Txt entidades]"),
-                   ("Ejecución mediana", "D1 Mediana ejecución", "meta 100 % (3.1)")])
-    y1, y2, h = 407, 802, 380
-    b = panel(pg, "g1", X1, y1, ANCHO_MEDIO, h, "Ejecución: recaudado / PIM (%)",
-              "Línea roja = meta 100 % del PIM. El año en curso es parcial. Respeta el filtro de categoría.")
-    grafico(pg, "g1", b, "lineChart", "dim_anio[anio]", ["D1 Ejecución serie", "D1 Meta 100%"], ["Ejecución", "Meta 100 %"],
-            colores=[NAVY, ROJO], etiquetas=False)
-    b = panel(pg, "g2", X2, y1, ANCHO_MEDIO, h, "PIM y recaudado (millones de S/)")
-    grafico(pg, "g2", b, "clusteredColumnChart", "dim_anio[anio]", ["D1 PIM serie (millones)", "D1 Recaudado serie (millones)"],
-            ["PIM", "Recaudado"], colores=["#A0AEC0", NAVY], etiquetas=False)
-    b = panel(pg, "g3", X1, y2, ANCHO_MEDIO, h, "Ejecución mediana por categoría en el año elegido",
-              "Mediana entre municipalidades de cada categoría (indicador 3.1).")
-    grafico(pg, "g3", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D1 Mediana ejecución"], ["Ejecución mediana"],
-            colores_cat=COL, precision=1)
-    b = panel(pg, "g4", X2, y2, ANCHO_MEDIO, h, "Municipalidades que alcanzan su PIM (%)",
-              "Recaudado ≥ PIM, sobre las que tienen PIM.")
-    grafico(pg, "g4", b, "clusteredColumnChart", "dim_anio[anio]", ["D1 Alcanzan PIM serie"], ["Alcanzan su PIM"],
-            colores=["#2B6CB0"], etiquetas=False)
-    acciones(pg, 1197, [("Marcar el quiebre de 2023", "Desde 2023 lo recaudado supera al PIM: no comparar años como equivalentes."),
-                        ("Ordenar por brecha y ejecución", "Priorizar municipalidades con brecha grande en S/ y ejecución baja, dentro de su categoría."),
-                        ("Leer el año en curso aparte", "El año actual se actualiza solo cada mes con el archivo Diario; es parcial."),
-                        ("Semáforo con meta 100 % del PIM", "Indicador 3.1: verde si recauda al menos su PIM.")],
-             "SIAF Ingreso (MEF), NIVEL_GOBIERNO = M sin mancomunidades; 2025–2026 archivo Diario.")
+    pg = Pagina(1, "1 · Presupuesto vs recaudación", ALTO_PPT, "FitToPage")
+    banner(pg, 1, "¿Se recauda lo que se presupuesta?", "[D1 Subtítulo]", "[D1 Meta]",
+           ("Sel Categoría D1[categoria]", ["SIN"]), "[D1 Nota filtro]", anio=("Sel Año D1[opcion]", "Año", "Último año completo"))
+    kpis_ppt(pg, [("[D1 Lbl ejecución]", "D1 Ejecución", "[D1 Txt ejecución 2022]", AZUL),
+                  ("[D1 Lbl recaudado]", "D1 Recaudado txt", "[D1 Txt recaudado inicio]", AZUL),
+                  ("[D1 Lbl PIM]", "D1 PIM txt", "[D1 Txt PIM 2022]", AZUL),
+                  ("[D1 Lbl PIA]", "D1 PIA txt", "[D1 Txt PIA 2022]", AZUL),
+                  ("[D1 Lbl diferencia]", "D1 Diferencia txt", "[D1 Txt diferencia]", NARANJA)])
+    completos = [filtro_visual("dim_anio[es_parcial]", ["false"])]
+    a = panel_ppt(pg, "g1", 0, "Ejecución nacional (recaudado / PIM, %)", "[D1 Txt quiebre]")
+    vid = grafico(pg, "g1", a, "lineChart", "dim_anio[anio]", ["D1 Ejecución serie"], ["Ejecución"], colores=[AZUL], leyenda=False,
+                  continuo=True)
+    pg.visuales[-1]["visual"]["objects"]["labels"][0]["properties"].update({"fontSize": lit(9), "labelPosition": lit("Above")})
+    con_filtros(pg, vid, completos)
+    a = panel_ppt(pg, "g2", 1, "PIA, PIM y recaudado (miles de millones S/)",
+                  "PIA = presupuesto inicial; PIM = modificado. Años completos.")
+    vid = grafico(pg, "g2", a, "clusteredColumnChart", "dim_anio[anio]",
+                  ["D1 PIA mil M serie", "D1 PIM mil M serie", "D1 Recaudado mil M serie"], ["PIA", "PIM", "Recaudado"],
+                  colores=[GRIS_B, AZUL, NARANJA], etiquetas=False, continuo=True)
+    con_filtros(pg, vid, completos)
+    a = panel_ppt(pg, "g3", 2, "Razón PIM / PIA (veces)", "[D1 Txt PIM/PIA]")
+    vid = barras(pg, "g3", a, "dim_anio[anio]", "D1 PIM/PIA serie", "PIM / PIA", color=TEAL, continuo=True)
+    con_filtros(pg, vid, completos)
+    acciones_ppt(pg, [("Marcar el quiebre de 2023", "No comparar años como equivalentes."),
+                      ("Comparar dentro de la categoría A–G", "Evita priorizar solo por tamaño."),
+                      ("Calcular PIM / PIA solo si PIA > 0", "Hay rubros con PIM sin PIA."),
+                      ("Aplicar semáforo con meta 100 % del PIM", "La causa del cambio de 2023 no se explica con estos datos.")],
+                 "SIAF (MEF), municipalidades (NIVEL_GOBIERNO = M, sin mancomunidades), soles corrientes. Medidas base: PIA, PIM y recaudado.")
     pg.guardar()
     return pg.pid
 
 
 # ================================================================== D2
 def d2():
-    pg = Pagina(2, "2 · Estructura de ingreso y gasto", 1410)
-    encabezado(pg, 2, "¿Cómo se financian y en qué gastan?",
-               "Indicadores 3.2 (autonomía), 3.3 (inversión) y 3.4 (cobertura del gasto corriente) · RENAMU 2022, finanzas 2021",
-               [("Sel Categoría[etiqueta]", "Categoría", TODAS), ("Sel Indicador D2[etiqueta]", "Indicador del gráfico", DEF["ind_d2"])])
-    contexto(pg, "D2 Contexto")
-    kpis(pg, 220, [("3.2 Autonomía del ingreso", "D2 3.2 A", "[D2 Txt 3.2]"),
-                   ("3.3 Inversión (gasto de capital)", "D2 3.3 A", "[D2 Txt 3.3]"),
-                   ("3.4 Cobertura del gasto corriente", "D2 3.4 A", "[D2 Txt 3.4]"),
-                   ("3.2b Dependencia de transferencias", "D2 3.2b A", "menor es mejor"),
-                   ("3.3b Peso del personal", "D2 3.3b A", "menor es mejor")])
-    y1, y2, h = 407, 802, 380
-    b = panel(pg, "g1", X1, y1, ANCHO_MEDIO, h, "Indicador elegido por categoría: mediana (A), meta (C) y potencial (P)",
-              nota_medida="D2 Fórmula")
-    grafico(pg, "g1", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D2 Indicador A", "D2 Indicador C", "D2 Indicador P"],
-            ["Mediana (A)", "Meta (C)", "Potencial (P)"], colores=[NAVY, ROJO, "#38A169"], precision=1)
-    b = panel(pg, "tb", X2, y1, ANCHO_MEDIO, h, "Indicadores 3.2 a 3.4 de la categoría elegida",
-              "A = mediana · C = meta (A + ½(P − A)) · P = potencial (percentil 75, o 25 si menor es mejor) · agregado = Σ numerador / Σ denominador.")
-    tabla(pg, "tb", b, ["Indicadores D2 filas[etiqueta]", "D2 Fila n", "D2 Fila A", "D2 Fila C", "D2 Fila P", "D2 Fila agregado"],
-          ["Indicador", "n", "Mediana A", "Meta C", "Potencial P", "Agregado"])
-    b = panel(pg, "g2", X1, y2, ANCHO_MEDIO, h, "¿De dónde vienen los ingresos? (% del ingreso total, agregado)")
-    grafico(pg, "g2", b, "columnChart", "Sel Categoría filas[etiqueta]", ["D2 % ingreso"], ["% del ingreso"],
-            serie="mart_composicion[componente]", etiquetas=False)
-    b = panel(pg, "g3", X2, y2, ANCHO_MEDIO, h, "¿En qué se gasta? (% del gasto total, agregado)")
-    grafico(pg, "g3", b, "columnChart", "Sel Categoría filas[etiqueta]", ["D2 % gasto"], ["% del gasto"],
-            serie="mart_composicion[componente]", etiquetas=False)
-    acciones(pg, 1197, [("Comparar autonomía dentro de la categoría", "La C (Lima) se financia sola; E, F y G dependen de transferencias."),
-                        ("Cobertura del gasto corriente < 100 %", "Sus ingresos propios no pagan su gasto corriente: priorizar recaudación propia."),
-                        ("Leer como foto de 2021", "RENAMU 2022 reporta finanzas de 2021: no es una serie."),
-                        ("Cruzar con el predial (D3)", "La autonomía sube donde la cobranza predial es mejor.")],
-             "RENAMU 2022 (INEI), módulo de finanzas, ejercicio 2021; categorías A–G (SISMEPRE + CSV).")
+    pg = Pagina(2, "2 · Estructura de ingreso y gasto", ALTO_PPT, "FitToPage")
+    banner(pg, 2, "¿Cómo se forma el ingreso y en qué se gasta?", "[D2 Subtítulo]", "[D2 Meta]",
+           ("Sel Categoría[categoria]", ["TOTAL"]), "Medianas por categoría (n por categoría en gold)")
+    kpis_ppt(pg, [("Autonomía financiera", "D2 3.2 agregado", "[D2 Txt kpi 3.2]", AZUL),
+                  ("Dependencia de transferencias", "D2 3.2b agregado", "[D2 Txt kpi 3.2b]", NARANJA),
+                  ("Inversión en el gasto", "D2 3.3 agregado", "[D2 Txt kpi 3.3]", AZUL),
+                  ("Personal en el gasto", "D2 3.3b agregado", "[D2 Txt kpi 3.3b]", AZUL),
+                  ("Cobertura del gasto corriente", "D2 3.4 agregado", "[D2 Txt kpi 3.4]", NARANJA)])
+    a = panel_ppt(pg, "g1", 0, "3.2 Autonomía financiera (mediana, %)", "C = A + 0,5 (P − A) por categoría.")
+    barras(pg, "g1", a, "Cat A-G[categoria]", "D2 3.2 A", "Mediana", "Color azul")
+    a = panel_ppt(pg, "g2", 1, "3.3 Gasto de capital / gasto total (mediana, %)", "[D2 Txt 3.3 nota]")
+    barras(pg, "g2", a, "Cat A-G[categoria]", "D2 3.3 A", "Mediana", "Color teal")
+    a = panel_ppt(pg, "g3", 2, "3.4 Cobertura del gasto corriente (mediana, %)", "[D2 Txt 3.4 nota]")
+    barras(pg, "g3", a, "Cat A-G[categoria]", "D2 3.4 A", "Mediana", "Color naranja")
+    acciones_ppt(pg, [("Apoyar categorías con baja autonomía", "E, F y G tienen la menor autonomía por mediana."),
+                      ("Priorizar inversión donde pesa poco", "Ver la categoría con menor gasto de capital (3.3)."),
+                      ("Alertar cobertura bajo la meta", "Cada municipalidad frente a su categoría."),
+                      ("Comparar solo dentro de la categoría", "El semáforo es relativo a cada categoría.")],
+                 "RENAMU 2022 (INEI), módulo de finanzas: ingresos C96 y gastos C97 del ejercicio 2021; municipalidades con categoría A–G. Soles corrientes.")
     pg.guardar()
     return pg.pid
 
 
 # ================================================================== D3
 def d3():
-    pg = Pagina(3, "3 · Cobranza predial", 1810)
-    encabezado(pg, 3, "¿Cuánto del predial emitido se cobra?",
-               "Cobranza corriente del predial (3.5) = recaudación ordinaria del año / emisión afecta, por categoría",
-               [("Sel Año D3[opcion]", "Año", "Último año completo"), ("Sel Categoría[etiqueta]", "Categoría", TODAS)])
-    contexto(pg, "D3 Contexto")
-    kpis(pg, 220, [("Cobranza mediana (A)", "D3 A", "[D3 Txt n]"),
-                   ("Meta (C)", "D3 Meta tarjeta", "[D3 Txt meta]"),
-                   ("Potencial (P)", "D3 P", "percentil 75 de la categoría"),
-                   ("Cobranza agregada", "D3 agregado", "Σ cobrado / Σ emitido"),
-                   ("Cobertura", "D3 Txt cobertura", "reportan a SISMEPRE / municipalidades"),
-                   ("Excluidas > 150 %", "D3 Excluidas mayor 150", "emisión mal reportada; no entran")])
-    y1, y2, y3, h = 407, 802, 1197, 380
-    b = panel(pg, "g1", X1, y1, ANCHO_MEDIO, h, "Distribución de la cobranza por categoría (p25, mediana y p75)",
-              "Municipalidades válidas (cobranza ≤ 150 %). F y G casi no reportan emisión.")
-    grafico(pg, "g1", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D3 p25", "D3 A", "D3 p75"],
-            ["p25", "Mediana", "p75"], colores=["#90CDF4", NAVY, "#2B6CB0"], precision=0)
-    b = panel(pg, "g2", X2, y1, ANCHO_MEDIO, h, "Mediana (A), meta (C) y potencial (P) por categoría")
-    grafico(pg, "g2", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D3 A", "D3 C", "D3 P"],
-            ["Mediana (A)", "Meta (C)", "Potencial (P)"], colores=[NAVY, ROJO, "#38A169"], precision=0)
-    b = panel(pg, "g3", X1, y2, ANCHO_MEDIO, h, "Semáforo por municipalidad (frente a la meta de su categoría)",
-              "Verde: alcanza la meta C · ámbar: a menos de 10 % · rojo: más lejos.")
-    grafico(pg, "g3", b, "columnChart", "Cat A-G[categoria]", ["D3 pct_verde", "D3 pct_ambar", "D3 pct_rojo"],
-            ["Verde", "Ámbar", "Rojo"], colores=[VERDE, AMBAR, ROJO], precision=0, color_etiquetas="#FFFFFF")
-    b = panel(pg, "g4", X2, y2, ANCHO_MEDIO, h, "Evolución de la mediana por categoría (todos los años)")
-    grafico(pg, "g4", b, "lineChart", "dim_anio[anio]", ["D3 A serie"], ["Mediana"], serie="Cat A-G[categoria]",
-            colores_cat=COL, etiquetas=False)
-    b = panel(pg, "tb", X1, y3, ANCHO - 60, h, "Detalle por categoría")
-    tabla(pg, "tb", b, ["Sel Categoría filas[etiqueta]", "D3 Municipalidades", "D3 Reportan", "D3 n", "D3 Excluidas mayor 150",
-                        "D3 p25", "D3 A", "D3 P", "D3 C", "D3 agregado", "D3 latencia"],
-          ["Categoría", "Municipalidades", "Reportan", "Válidas (n)", "Excluidas >150%", "p25", "Mediana A", "p75 = P",
-           "Meta C", "Agregado", "Latencia"], size=10)
-    acciones(pg, 1592, [("Priorizar categorías con mayor latencia", "La latencia mide cuánto falta para la meta C de la categoría."),
-                        ("Revisar municipalidades en rojo", "Ordenarlas por brecha frente a la meta de su propia categoría."),
-                        ("Corregir emisiones mal reportadas", "Las cobranzas > 150 % se excluyen: hay que pedir la emisión correcta."),
-                        ("Ampliar el reporte a F y G", "Casi no reportan emisión predial: no se puede medir su cobranza.")],
-             "SISMEPRE (MEF) rentas_esat_estadistica_atm: emisión = mes 13 del formulario 3A; recaudación = suma de meses del 3B (mes 13 si no hay los 12).")
+    pg = Pagina(3, "3 · Cobranza predial", ALTO_PPT, "FitToPage")
+    banner(pg, 3, "¿Cuánto del predial emitido se cobra?", "[D3 Subtítulo]", "[D3 Meta]",
+           ("Sel Categoría[categoria]", ["TOTAL"]), "[D3 Nota filtro]", anio=("Sel Año D3[opcion]", "Año", "2021"))
+    kpis_ppt(pg, [("[D3 Lbl cobranza]", "D3 A", "[D3 Txt cobranza]", AZUL),
+                  ("[D3 Lbl meta]", "D3 Meta C kpi", "[D3 Txt potencial]", TEAL),
+                  ("Dispersión p10 – p90", "D3 Dispersión", "Entre municipalidades", NARANJA),
+                  ("[D3 Lbl latencia]", "D3 Latencia kpi", "[D3 Txt latencia]", NARANJA),
+                  ("Sin dato en F y G", "D3 Sin dato txt", "[D3 Txt sin predial]", ROJO_K)])
+    a = panel_ppt(pg, "g1", 0, "Cobranza corriente por categoría (%)", "A = mediana · P = cuartil superior · C = A + 0,5 (P − A).")
+    grafico(pg, "g1", a, "clusteredColumnChart", "Cat A-G[categoria]", ["D3 A", "D3 C", "D3 P"], ["Actual (A)", "Meta (C)", "Potencial (P)"],
+            colores=[AZUL, TEAL, GRIS_B], precision=0)
+    a = panel_ppt(pg, "g2", 1, "Semáforo (% de municipalidades)", "Relativo a la meta de su categoría; no compara categorías.")
+    grafico(pg, "g2", a, "columnChart", "Cat A-G[categoria]", ["D3 pct_verde", "D3 pct_ambar", "D3 pct_rojo"], ["Verde", "Ámbar", "Rojo"],
+            colores=["#3DA35D", "#E3B341", "#C94A4A"], precision=0, color_etiquetas="#FFFFFF")
+    a = panel_ppt(pg, "g3", 2, "Incidencia de latencia (C − A) / C (%)", "Cuánto falta para llegar a la meta.")
+    barras(pg, "g3", a, "Cat A-G[categoria]", "D3 latencia", "Latencia", "Color naranja")
+    acciones_ppt(pg, [("Priorizar la de mayor latencia", "Es la más lejos de su meta (tarjeta “Mayor latencia”)."),
+                      ("Reportar mediana y cuartiles", "El agregado depende de pocas municipalidades grandes."),
+                      ("Revisar las municipalidades en rojo", "Están lejos de la meta de su propia categoría."),
+                      ("Ampliar el reporte a F y G", "Hoy casi no reportan emisión predial.")],
+                 "SISMEPRE (MEF), estadística predial (formularios 3A y 3B): cobranza corriente = recaudación ordinaria / emisión afecta; válidas ≤ 150 %. Soles corrientes.")
     pg.guardar()
     return pg.pid
 
 
 # ================================================================== D4
 def d4():
-    pg = Pagina(4, "4 · Capacidad tributaria", 1810)
-    encabezado(pg, 4, "¿Qué capacidad de gestión tributaria hay?",
-               "Índice de capacidad 3.9 = promedio del subíndice RENAMU (3.9a) y del cuestionario SISMEPRE (3.9b)",
-               [("Sel Categoría[etiqueta]", "Categoría", TODAS), ("Sel Práctica D4[opcion]", "Práctica", DEF["practica"])])
-    contexto(pg, "D4 Contexto")
-    kpis(pg, 220, [("Índice 3.9 (mediana)", "D4 3.9 A", "0 a 1"),
-                   ("Subíndice RENAMU 3.9a", "D4 3.9a A", "5 prácticas"),
-                   ("Subíndice SISMEPRE 3.9b", "D4 3.9b A", "[D4 Txt 3.9b]"),
-                   ("Práctica elegida (% que dice Sí)", "D4 Práctica pct_si", "[D4 Txt práctica]")])
-    y1, y2, h = 407, 802, 380
-    b = panel(pg, "g1", X1, y1, ANCHO_MEDIO, h, "% de municipalidades que tienen la práctica elegida",
-              nota_medida="D4 Práctica elegida")
-    grafico(pg, "g1", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D4 Práctica pct_si"], ["% que dice Sí"],
-            colores_cat=COL, precision=0)
-    b = panel(pg, "g2", X2, y1, ANCHO_MEDIO, h, "Índice de capacidad 3.9 y sus subíndices (mediana por categoría)",
-              "3.9 = promedio del subíndice RENAMU (5 prácticas) y del SISMEPRE (10 prácticas, si respondió ≥ 8).")
-    grafico(pg, "g2", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D4 3.9 A", "D4 3.9a A", "D4 3.9b A"],
-            ["Índice 3.9", "RENAMU 3.9a", "SISMEPRE 3.9b"], colores=[NAVY, "#2B6CB0", "#38A169"])
-    b = panel(pg, "g3", X1, y2, ANCHO - 60, 470, "Todas las prácticas por categoría (% que dice Sí)")
-    matriz(pg, "g3", b, "Prácticas filas[opcion]", "Cat A-G[categoria]", ["D4 Práctica pct_si"], ["% Sí"],
-           nombre_filas="Práctica", calor=True)
-    acciones_y = 1617
-    b = panel(pg, "tb", X1, 1287, ANCHO - 60, 320, "n por categoría")
-    tabla(pg, "tb", b, ["Sel Categoría filas[etiqueta]", "D4 3.9a n", "D4 3.9b n", "D4 3.9 A", "D4 3.9a A", "D4 3.9b A"],
-          ["Categoría", "RENAMU (n)", "Cuestionario SISMEPRE (n)", "Índice 3.9 mediana", "RENAMU 3.9a", "SISMEPRE 3.9b"])
-    acciones(pg, acciones_y, [("Apoyo técnico en E, F y G", "Son las de menor índice: sin sistema de rentas ni personal dedicado."),
-                              ("Impulsar SRTM y pago en línea", "Son las prácticas menos extendidas en todas las categorías."),
-                              ("Reforzar fiscalización y cobranza coactiva", "Revisar las prácticas del cuestionario con menor % de Sí."),
-                              ("Declarar siempre el n", "El cuestionario SISMEPRE solo lo responden municipalidades A–E.")],
-             "RENAMU 2022 (P16_5, P17_7, P32, P33A, P31_3) y SISMEPRE rentas_respuestas (aplicación 2022).")
+    pg = Pagina(4, "4 · Capacidad tributaria", ALTO_PPT, "FitToPage")
+    banner(pg, 4, "¿Qué capacidad de gestión tributaria hay?", "[D4 Subtítulo]", "[D4 Meta]",
+           ("Sel Categoría[categoria]", ["TOTAL"]), "[D4 Nota filtro]")
+    kpis_ppt(pg, [("Usan el SRTM", "D4 % usa_srtm", "[D4 Txt n RENAMU]", AZUL),
+                  ("Sistema de renta", "D4 % tiene_sist_renta", "Sistema de administración tributaria", AZUL),
+                  ("Personal exclusivo", "D4 % personal_exclusivo", "Personal dedicado solo a tributos", AZUL),
+                  ("Área de ejecución coactiva", "D4 % area_coactiva", "Cuentan con área de cobranza forzosa", NARANJA),
+                  ("Pago en línea", "D4 % pago_linea", "Pago de tributos por página web", ROJO_K)])
+    a = panel_ppt(pg, "g1", 0, "Subíndice RENAMU, 5 prácticas (mediana, %)", "Comparable en las siete categorías.")
+    barras(pg, "g1", a, "Cat A-G[categoria]", "D4 3.9a A", "Mediana", "Color azul")
+    a = panel_ppt(pg, "g2", 1, "Prácticas del cuestionario SISMEPRE (% Sí)", "[D4 Txt SISMEPRE nota]")
+    vid = barras(pg, "g2", a, "Prácticas filas[corta]", "D4 Práctica % Sí", "% Sí", color=TEAL, tipo="clusteredBarChart",
+                 orden_medida="D4 Práctica % Sí")
+    con_filtros(pg, vid, [filtro_visual("Prácticas filas[fuente]", ["SISMEPRE"])])
+    a = panel_ppt(pg, "g3", 2, "Prácticas RENAMU por categoría (% que la tiene)", "Brecha marcada entre D y E.")
+    grafico(pg, "g3", a, "clusteredColumnChart", "Cat A-G[categoria]", ["D4 % tiene_sist_renta", "D4 % personal_exclusivo", "D4 % area_coactiva"],
+            ["Sistema de renta", "Personal exclusivo", "Área coactiva"], colores=[AZUL, TEAL, NARANJA], precision=0)
+    acciones_ppt(pg, [("Apoyo técnico en E, F y G", "Tienen el menor subíndice RENAMU."),
+                      ("Impulsar SRTM y pago en línea", "Son las prácticas RENAMU menos extendidas."),
+                      ("Reforzar la fiscalización", "Es de las prácticas del cuestionario con menor % de Sí."),
+                      ("Comparar A–G con el subíndice RENAMU", "El índice combinado solo es comparable en A–E.")],
+                 "RENAMU 2022 (municipalidades con categoría) y cuestionario de gestión tributaria de SISMEPRE (aplicación 2022).")
     pg.guardar()
     return pg.pid
 
 
 # ================================================================== D5
 def d5():
-    pg = Pagina(5, "5 · Capacidad vs cobranza", 1410)
-    encabezado(pg, 5, "¿La capacidad se asocia con la cobranza?",
-               "Cobranza por tercil del índice 3.9 (3.8), peso del predial (3.6) y predial por trabajador (3.7)",
-               [("Sel Año D5[anio]", "Año", DEF["anio_d5"]), ("Sel Grupo D5[etiqueta]", "Grupo", "A–E juntas"),
-                ("Sel Indicador D5[etiqueta]", "Indicador analítico", "3.6 Peso del predial en lo recaudado")])
-    contexto(pg, "D5 Contexto")
-    kpis(pg, 220, [("Tercil bajo (cobranza mediana)", "D5 Mediana bajo", "[D5 Txt bajo]"),
-                   ("Tercil medio", "D5 Mediana medio", "[D5 Txt medio]"),
-                   ("Tercil alto", "D5 Mediana alto", "[D5 Txt alto]"),
-                   ("Correlación (Spearman) A–E", "D5 rho A-E", "[D5 Txt rho]"),
-                   ("Indicador analítico (mediana)", "D5 Indicador mediana", "[D5 Txt indicador]")])
-    y1, y2, h = 407, 802, 380
-    b = panel(pg, "g1", X1, y1, ANCHO_MEDIO, h, "Cobranza mediana por tercil del índice de capacidad (3.8)")
-    grafico(pg, "g1", b, "clusteredColumnChart", "Tercil[nivel]", ["D5 Mediana tercil"], ["Cobranza mediana"],
-            colores_cat={"bajo": ROJO, "medio": AMBAR, "alto": VERDE}, precision=1)
-    b = panel(pg, "g2", X2, y1, ANCHO_MEDIO, h, "Índice de capacidad vs cobranza (cada punto, una municipalidad)",
-              "Eje X = índice 3.9 · eje Y = cobranza 3.5 del año elegido.")
-    x, y, w, hh = b
-    pg.add("g2", "scatterChart", x, y, w, hh,
-           query={"queryState": {"Category": {"projections": [proj("fact_cobranza_capacidad_muni[ubigeo]", "Ubigeo")]},
-                                 "X": {"projections": [proj(M("D5 Punto índice"), "Índice 3.9")]},
-                                 "Y": {"projections": [proj(M("D5 Punto cobranza"), "Cobranza")]}}},
-           objects={**ejes(categorico=False), "dataPoint": props({"fill": solid(NAVY)}),
-                    "categoryLabels": props({"show": lit(False)}), "legend": props({"show": lit(False)})})
-    b = panel(pg, "g3", X1, y2, ANCHO_MEDIO, h, "Indicador analítico elegido · mediana por categoría",
-              "3.6 = predial SISMEPRE / recaudado SIAF sin genéricas 8 y 9 · 3.7 = predial SISMEPRE / personal tributario RENAMU (1 a 500).")
-    grafico(pg, "g3", b, "clusteredColumnChart", "Cat A-G[categoria]", ["D5 Indicador mediana"], ["Mediana"],
-            colores_cat=COL)
-    b = panel(pg, "tb", X2, y2, ANCHO_MEDIO, h, "Detalle de terciles")
-    tabla(pg, "tb", b, ["Tercil[nivel]", "D5 n tercil", "D5 Mediana tercil", "D5 Índice mín tercil", "D5 Índice máx tercil"],
-          ["Tercil", "n", "Cobranza mediana", "Índice mín", "Índice máx"], size=11)
-    acciones(pg, 1197, [("Fortalecer donde capacidad y cobranza son bajas", "Tercil bajo con cobranza baja = prioridad de apoyo técnico."),
-                        ("No usar el índice como predictor único", "La correlación es débil: la capacidad declarada no garantiza cobranza."),
-                        ("Comparar dentro de la categoría", "Los terciles por categoría evitan comparar Lima con distritos rurales."),
-                        ("Controlar valores extremos", "3.7 se limita a 1–500 trabajadores; 3.5 excluye cobranzas > 150 %.")],
-             "SISMEPRE + RENAMU + SIAF; personal tributario RENAMU al 31-12-2021.")
+    pg = Pagina(5, "5 · Capacidad vs cobranza", ALTO_PPT, "FitToPage")
+    banner(pg, 5, "¿La capacidad se asocia con la cobranza?", "[D5 Subtítulo]", "[D5 Meta]",
+           ("Sel Grupo D5[grupo]", ["A-E"]), "[D5 Nota filtro]", anio=("Sel Año D5[anio]", "Año", DEF["anio_d5"]))
+    kpis_ppt(pg, [("Correlación índice–cobranza (A–E)", "D5 rho A-E", "[D5 Txt rho kpi]", NARANJA),
+                  ("Cobranza con índice bajo", "D5 Mediana bajo", "[D5 Txt mediana bajo]", AZUL),
+                  ("Cobranza con índice alto", "D5 Mediana alto", "[D5 Txt mediana alto]", AZUL),
+                  ("Peso del predial en lo recaudado", "D5 3.6 A", "[D5 Txt 3.6 kpi]", AZUL),
+                  ("Predial por trabajador", "D5 3.7 txt", "[D5 Txt 3.7 kpi]", AZUL)])
+    a = panel_ppt(pg, "g1", 0, "3.8 Cobranza por nivel del índice (mediana, %)", "[D5 Txt terciles]")
+    barras(pg, "g1", a, "Tercil[nivel]", "D5 Mediana tercil", "Cobranza mediana", color=AZUL)
+    solo_ae = [filtro_visual("Cat A-G[categoria]", CATS_AE, excluir=True)]
+    a = panel_ppt(pg, "g2", 1, "3.6 Peso del predial en lo recaudado (mediana, %)", "[D5 Txt 3.6 nota]")
+    vid = barras(pg, "g2", a, "Cat A-G[categoria]", "D5 3.6 A", "Mediana", "Color teal")
+    con_filtros(pg, vid, solo_ae)
+    a = panel_ppt(pg, "g3", 2, "3.7 Predial por trabajador (miles de S/, mediana)",
+                  "Personal tributario RENAMU (1 a 500 trabajadores).")
+    vid = barras(pg, "g3", a, "Cat A-G[categoria]", "D5 3.7 miles", "Miles de S/", "Color naranja")
+    con_filtros(pg, vid, solo_ae)
+    acciones_ppt(pg, [("Fortalecer capacidad donde ambas son bajas", "Tercil bajo con cobranza baja = prioridad de apoyo técnico."),
+                      ("No usar el índice como predictor único", "La correlación de rangos es débil."),
+                      ("Fijar un tope de soles por trabajador", "Hay valores extremos que distorsionan el agregado."),
+                      ("Comparar dentro de la categoría", "El tamaño explica parte de la diferencia.")],
+                 "SISMEPRE, SIAF y RENAMU 2021–2022. Terciles del índice calculados en A–E. Soles corrientes.")
     pg.guardar()
     return pg.pid
 
 
 # ================================================================== D6
 def d6():
-    pg = Pagina(6, "6 · Calidad de datos", 1950)
-    encabezado(pg, 6, "¿En qué cifras se puede confiar?",
-               "Cobertura de categorías, cruce por ubigeo, consistencia SIAF–SISMEPRE, hallazgos de calidad y auditoría de ingesta",
-               [("hallazgos[capa]", "Hallazgos de (capa)", None)])
-    kpis(pg, 160, [("Con categoría A–G", "D6 % con categoría", "[D6 Txt categoría]"),
-                   ("Cruce RENAMU ↔ SIAF por ubigeo", "D6 Txt cruce", "[D6 Txt SIAF sin RENAMU]"),
-                   ("Hallazgos", "D6 Hallazgos", "[D6 Txt hallazgos]"),
-                   ("Última ingesta", "D6 Última ingesta", "[D6 Txt última ingesta]")])
-    y1, h = 347, 380
-    w3 = (ANCHO - 60 - 40) / 3
-    b = panel(pg, "g1", 30, y1, w3, h, "Municipalidades RENAMU por categoría")
-    grafico(pg, "g1", b, "clusteredColumnChart", "dim_categoria[categoria]", ["D6 Municipalidades RENAMU"], ["Municipalidades"],
-            colores_cat=COL, precision=0)
-    b = panel(pg, "g1b", 30 + w3 + 20, y1, w3, h, "Origen de la categoría (municipalidades RENAMU)")
-    grafico(pg, "g1b", b, "clusteredBarChart", "dim_municipalidad[fuente_categoria]", ["D6 Municipalidades RENAMU"],
-            ["Municipalidades"], colores=[NAVY], precision=0)
-    b = panel(pg, "dq", 30 + 2 * (w3 + 20), y1, w3, h, "Controles de calidad (último estado de cada control)")
-    matriz(pg, "dq", b, "dq_checks[capa]", "dq_checks[estado]", ["D6 Controles"], ["Controles"], nombre_filas="Capa")
-    y2 = y1 + h + 15
-    b = panel(pg, "g2", 30, y2, ANCHO - 60, h, "Consistencia del predial: SIAF / SISMEPRE (mediana por año)",
+    pg = Pagina(6, "6 · Calidad de datos", ALTO_PPT, "FitToPage")
+    banner(pg, 6, "¿En qué cifras se puede confiar?", "[D6 Contexto]",
+           "Dashboard 6 · Analítico · control de calidad de datos · SIAF, SISMEPRE, RENAMU y categorías",
+           ("Sel Categoría[categoria]", ["TOTAL"]), "Control por fuente y por categoría")
+    kpis_ppt(pg, [("Con categoría A–G", "D6 % con categoría", "[D6 Txt categoría]", AZUL),
+                  ("Rutas de categoría que coinciden", "D6 Rutas coinciden", "[D6 Txt rutas]", "#3DA35D"),
+                  ("SISMEPRE vs SIAF (±5 %) · 2021", "D6 Txt cruce valor", "[D6 Txt cruce detalle]", AZUL),
+                  ("SISMEPRE: filas en cero", "D6 SISMEPRE filas en cero", "Formularios sin montos; se excluyen", NARANJA),
+                  ("RENAMU: celdas en blanco", "D6 RENAMU celdas en blanco", "Blancos o espacios: pasan a nulo", NARANJA)])
+    a = panel_ppt(pg, "g1", 0, "Controles de calidad por fuente (último estado)", "[D6 Txt controles]")
+    grafico(pg, "g1", a, "barChart", "dq_checks[fuente]", ["D6 Controles"], ["Controles"], serie="dq_checks[estado]",
+            colores_cat={"OK": "#3DA35D", "INFO": "#A0AEC0", "ALERTA": NARANJA, "ERROR": ROJO_K}, precision=0,
+            orden_medida="D6 Controles", etiquetas=False)
+    pg.visuales[-1]["visual"]["objects"]["totals"] = props({"show": lit(True), "fontSize": lit(10)})
+    a = panel_ppt(pg, "g2", 1, "Fuente de la categoría de cada municipalidad", "Dos rutas: CLASIFICACION de SISMEPRE y CSV por nombre.")
+    barras(pg, "g2", a, "dim_municipalidad[origen_categoria]", "D6 Municipalidades por origen", "Municipalidades", color=TEAL,
+           tipo="clusteredBarChart", orden_medida="D6 Municipalidades por origen")
+    a = panel_ppt(pg, "g3", 2, "Municipalidades por categoría (RENAMU)", "[D6 Txt C]")
+    barras(pg, "g3", a, "dim_categoria[categoria]", "D6 Municipalidades RENAMU", "Municipalidades", "Color naranja")
+    acciones_ppt(pg, [("Corregir llaves sin categoría", "Homónimos sin llave geográfica: no se emparejan por nombre."),
+                      ("Declarar el n por categoría", "F y G casi no reportan predial; C es la más pequeña."),
+                      ("Mantener el job de ingesta diario", "Cada archivo queda auditado (filas, huella SHA-256). Detalle en la página 7."),
+                      ("Usar SISMEPRE para el predial", "La mayoría coincide con el SIAF a ±5 %.")],
+                 "auditoría del pipeline (data/audit: dq_checks, ingesta) y capa gold; SIAF, SISMEPRE, RENAMU 2022 y CSV de categorías.")
+    pg.guardar()
+    return pg.pid
+
+
+# ================================================================== anexo (detalle de auditoría que no entra en la pantalla del D6)
+def d7():
+    pg = Pagina(7, "7 · Anexo: auditoría", 1500)
+    encabezado(pg, 7, "Anexo del dashboard 6: detalle de auditoría",
+               "Consistencia SIAF–SISMEPRE por año, hallazgos, cifras frente al documento y archivos del job de ingesta", [])
+    b = panel(pg, "g4", 30, 160, ANCHO - 60, 360, "Consistencia del predial SIAF / SISMEPRE por año (todas las categorías)",
               nota_medida="D6 Txt parciales")
-    grafico(pg, "g2", b, "lineClusteredColumnComboChart", "consistencia_predial[anio]", ["D6 % a 10% (años completos)"],
-            ["% a ±10 %"], colores=["#CBD5E0"], y2=["D6 Mediana SIAF/SISMEPRE (años completos)"],
+    grafico(pg, "g4", b, "lineClusteredColumnComboChart", "consistencia_predial[anio]", ["D6 % a 5% (años completos)"],
+            ["% a ±5 %"], colores=[AZUL], y2=["D6 Mediana SIAF/SISMEPRE (años completos)"],
             nombres_y2=["Mediana SIAF/SISMEPRE"], colores_y2=[NAVY], etiquetas=False)
-    eje2 = pg.visuales[-1]["visual"]["objects"]["valueAxis"][0]["properties"]
-    eje2.update({"secShow": lit(True), "secStart": lit(0), "secEnd": lit(2), "start": lit(0), "end": lit(1)})
-    y3 = y2 + h + 15
-    b = panel(pg, "tb1", 30, y3, ANCHO - 60, 230, "Hallazgos (controles en ALERTA o ERROR, último estado de cada control)")
+    pg.visuales[-1]["visual"]["objects"]["valueAxis"][0]["properties"].update(
+        {"secShow": lit(True), "secStart": lit(0), "secEnd": lit(2), "start": lit(0), "end": lit(1)})
+    b = panel(pg, "tb1", 30, 535, ANCHO - 60, 200, "Hallazgos (controles en ALERTA o ERROR, último estado de cada control)")
     tabla(pg, "tb1", b, ["hallazgos[capa]", "hallazgos[objeto]", "hallazgos[control]", "hallazgos[estado]", "hallazgos[observado]",
                          "hallazgos[esperado]", "hallazgos[detalle]"],
           ["Capa", "Objeto", "Control", "Estado", "Observado", "Esperado", "Detalle"])
-    y4 = y3 + 245
-    b = panel(pg, "tb2", 30, y4, ANCHO_MEDIO, 420, "Cifras frente al documento del equipo",
+    b = panel(pg, "tb2", 30, 750, ANCHO_MEDIO, 520, "Cifras frente al documento del equipo",
               "“Referencia documento” = cifra calculada fuera del pipeline; no es reproducible. La verificación real está en tests/verificar_cifras.py.")
     tabla(pg, "tb2", b, ["controles_documento[descripcion]", "controles_documento[observado]",
                          "controles_documento[referencia_documento]", "controles_documento[estado]"],
           ["Control", "Observado (pipeline)", "Referencia documento", "Estado"], size=8)
-    b = panel(pg, "tb3", X2, y4, ANCHO_MEDIO, 420, "Job de ingesta: archivos de la última corrida")
+    b = panel(pg, "tb3", X2, 750, ANCHO_MEDIO, 520, "Job de ingesta: archivos de la última corrida", nota_medida="D6 Txt última ingesta")
     tabla(pg, "tb3", b, ["ingesta_ultima[fuente]", "ingesta_ultima[archivo]", "ingesta_ultima[metodo]", "ingesta_ultima[estado]",
                          "ingesta_ultima[MB]", "ingesta_ultima[filas]", "ingesta_ultima[segundos]", "ingesta_ultima[sha256]"],
           ["Fuente", "Archivo", "Método", "Estado", "MB", "Filas", "Segundos", "SHA-256"], size=8)
-    acciones(pg, y4 + 435, [("Revisar las municipalidades sin categoría", "No están en SISMEPRE ni se pudieron emparejar por nombre con el CSV del profesor."),
-                            ("Declarar el n por categoría", "F y G casi no reportan predial: sus indicadores SISMEPRE no son comparables."),
-                            ("Mantener el job de ingesta diario", "El año en curso se actualiza solo; la auditoría registra cada archivo y su huella."),
-                            ("Usar SISMEPRE para el predial", "SIAF y SISMEPRE coinciden en la mayoría: la cifra del predial es confiable.")],
-             "Auditoría del pipeline (data/audit: dq_checks, ingesta_ejecuciones, ingesta_carga) y capa gold.")
     pg.guardar()
     return pg.pid
 
@@ -591,7 +692,7 @@ def escribir_reporte(nombres_medidas):
     os.makedirs(destino)
     shutil.copy(tema, destino)
     valores_por_defecto()
-    ids = [d1(), d2(), d3(), d4(), d5(), d6()]
+    ids = [d1(), d2(), d3(), d4(), d5(), d6(), d7()]
     escribir_json(os.path.join(PAGES, "pages.json"),
                   {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
                    "pageOrder": ids, "activePageName": ids[0]})

@@ -29,6 +29,15 @@ table consistencia_predial
 
 		annotation SummarizationSetBy = User
 
+	column categoria
+		dataType: string
+		lineageTag: 3c5fc143-c716-518d-8c6d-071368972a5f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [categoria]
+
+		annotation SummarizationSetBy = User
+
 	column sismepre
 		dataType: double
 		lineageTag: 81f3e246-a944-5393-892d-f9ed8a9e4f02
@@ -50,7 +59,7 @@ table consistencia_predial
 	partition consistencia_predial = calculated
 		mode: import
 		source =
-				VAR s = SELECTCOLUMNS(fact_siaf_muni_anio, "sec_ejec", fact_siaf_muni_anio[sec_ejec] & "", "anio", fact_siaf_muni_anio[anio] + 0, "siaf", fact_siaf_muni_anio[recaudado_predial_siaf])
+				VAR s = SELECTCOLUMNS(fact_siaf_muni_anio, "sec_ejec", fact_siaf_muni_anio[sec_ejec] & "", "anio", fact_siaf_muni_anio[anio] + 0, "siaf", fact_siaf_muni_anio[recaudado_predial_siaf], "categoria", fact_siaf_muni_anio[categoria])
 				VAR p = SELECTCOLUMNS(FILTER(fact_indicador_muni, fact_indicador_muni[indicador_id] = "3.6"), "sec_ejec", fact_indicador_muni[sec_ejec] & "", "anio", fact_indicador_muni[anio] + 0, "sismepre", fact_indicador_muni[numerador])
 				VAR j = FILTER(NATURALINNERJOIN(s, p), [sismepre] > 0 && [siaf] > 0)
 				RETURN ADDCOLUMNS(j, "ratio", [siaf] / [sismepre])

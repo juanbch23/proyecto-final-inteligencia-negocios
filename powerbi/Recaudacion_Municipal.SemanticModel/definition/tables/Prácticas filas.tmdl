@@ -40,10 +40,19 @@ table 'Prácticas filas'
 
 		annotation SummarizationSetBy = User
 
+	column corta
+		dataType: string
+		lineageTag: 032b6a5f-8d87-5be1-9ce0-d622f3346915
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [corta]
+
+		annotation SummarizationSetBy = User
+
 	partition 'Prácticas filas' = calculated
 		mode: import
 		source =
 				VAR p = DISTINCT(SELECTCOLUMNS(FILTER(mart_practicas_capacidad, mart_practicas_capacidad[tipo_muni] = "Todos"), "fuente", mart_practicas_capacidad[fuente], "practica", mart_practicas_capacidad[practica], "etiqueta", mart_practicas_capacidad[etiqueta]))
-				RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta])
+				RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta], "corta", VAR e = SUBSTITUTE([etiqueta], "Procedimiento: ", "") RETURN UPPER(LEFT(e, 1)) & MID(e, 2, 200))
 
 	annotation PBI_Id = dbd82796d3a55911a03244ab6dacf0cd

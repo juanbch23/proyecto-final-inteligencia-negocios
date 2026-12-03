@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "4bc73c454e672d394aa6",
   "position": {
-    "x": 26.7,
-    "y": 498.0,
-    "z": 4500,
-    "width": 600.0,
-    "height": 24.0,
-    "tabOrder": 4500
+    "x": 29.3,
+    "y": 545.3,
+    "z": 4100,
+    "width": 386.7,
+    "height": 28.0,
+    "tabOrder": 4100
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Municipalidades válidas (cobranza ≤ 150 %). F y G casi no reportan emisión.",
+                    "value": "A = mediana · P = cuartil superior · C = A + 0,5 (P − A).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
+                      "fontSize": "9pt",
                       "color": "#718096"
                     }
                   }

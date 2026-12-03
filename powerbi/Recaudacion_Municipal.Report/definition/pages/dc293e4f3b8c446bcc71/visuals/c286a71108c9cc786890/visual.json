@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "c286a71108c9cc786890",
   "position": {
-    "x": 338.0,
-    "y": 149.3,
-    "z": 2400,
-    "width": 291.3,
-    "height": 22.7,
-    "tabOrder": 2400
+    "x": 279.5,
+    "y": 128.0,
+    "z": 2300,
+    "width": 223.5,
+    "height": 24.0,
+    "tabOrder": 2300
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "SUBÍNDICE RENAMU 3.9A",
+                    "value": "Sistema de renta",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

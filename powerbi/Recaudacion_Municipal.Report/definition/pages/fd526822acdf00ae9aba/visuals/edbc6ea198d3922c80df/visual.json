@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "edbc6ea198d3922c80df",
   "position": {
-    "x": 25.3,
-    "y": 562.7,
-    "z": 5300,
-    "width": 602.7,
-    "height": 196.0,
-    "tabOrder": 5300
+    "x": 860.0,
+    "y": 268.0,
+    "z": 5000,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 5000
   },
   "visual": {
-    "visualType": "columnChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -42,42 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D3 pct_verde"
+                  "Property": "D3 latencia"
                 }
               },
-              "queryRef": "_Medidas.D3 pct_verde",
-              "nativeQueryRef": "Verde",
-              "displayName": "Verde"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D3 pct_ambar"
-                }
-              },
-              "queryRef": "_Medidas.D3 pct_ambar",
-              "nativeQueryRef": "Ámbar",
-              "displayName": "Ámbar"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "D3 pct_rojo"
-                }
-              },
-              "queryRef": "_Medidas.D3 pct_rojo",
-              "nativeQueryRef": "Rojo",
-              "displayName": "Rojo"
+              "queryRef": "_Medidas.D3 latencia",
+              "nativeQueryRef": "Latencia",
+              "displayName": "Latencia"
             }
           ]
         }
@@ -229,7 +199,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             },
@@ -238,7 +208,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#4A5568'"
                     }
                   }
                 }
@@ -258,10 +228,10 @@
                 }
               }
             },
-            "labelPrecision": {
+            "labelPosition": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "'OutsideEnd'"
                 }
               }
             }
@@ -274,7 +244,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -302,8 +272,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#1F7A4C'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color naranja"
                     }
                   }
                 }
@@ -311,43 +286,13 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D3 pct_verde"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#B7791F'"
-                    }
-                  }
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
                 }
               }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D3 pct_ambar"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#B83227'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D3 pct_rojo"
+            ]
           }
         }
       ]

@@ -42,6 +42,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
 .card h3{font-size:.92rem;color:var(--navy);margin-bottom:4px}.card .nota{font-size:.76rem;color:var(--muted);margin-top:4px}
 .full{grid-column:1/-1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left}
 th{background:#edf2f7;color:var(--navy)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .ALERTA{color:var(--amber);font-weight:700}.ERROR{color:var(--red);font-weight:700}.OK{color:var(--green);font-weight:700}.INFO{color:var(--slate)}
@@ -49,7 +50,7 @@ th{background:#edf2f7;color:var(--navy)}td.n{text-align:right;font-variant-numer
 .acc{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:8px;padding:10px}
 .acc b{color:var(--navy);font-size:.86rem}.acc p{font-size:.8rem;color:var(--slate);margin-top:3px}
 .pie{font-size:.75rem;color:var(--muted);margin-top:10px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:900px){.grid,.grid3{grid-template-columns:1fr}}
 """
 
 JS_COMUN = """
@@ -163,7 +164,7 @@ def d3(datos):
 <div class="card"><h3>Evolución de la mediana por categoría</h3><div id="g4"></div></div>
 <div class="card full"><h3>Detalle por categoría</h3><div id="tb"></div></div></div>"""
     js = """
-const anios=D.anios.map(String);opciones($('anio'),anios,null,anios.filter(a=>!D.anios_info[a]||!D.anios_info[a].parcial).slice(-1)[0]);
+const anios=D.anios.map(String);opciones($('anio'),anios,null,anios.includes('2021')?'2021':anios.filter(a=>!D.anios_info[a]||!D.anios_info[a].parcial).slice(-1)[0]);
 opciones($('cat'),D.categorias,D.categorias.map(c=>c==='TOTAL'?'Todas (A–G)':c),'TOTAL');
 const cs=['A','B','C','D','E','F','G'];
 function render(){const a=$('anio').value,c=$('cat').value,P=D.por_anio[a],r=P[c]||{},inf=D.anios_info[a]||{};
@@ -265,42 +266,62 @@ $('anio').onchange=render;$('grp').onchange=render;$('ind').onchange=render;rend
 
 # ============================================================================= D6
 def d6(datos):
-    filtros = '<label>Hallazgos de<select id="capa"></select></label>'
-    cuerpo = """<div class="grid">
-<div class="card"><h3>Municipalidades RENAMU por categoría y origen de la categoría</h3><div id="g1"></div><div class="nota" id="nf"></div></div>
-<div class="card"><h3>Consistencia del predial: SIAF / SISMEPRE (mediana por año)</h3><div id="g2"></div><div class="nota" id="nc"></div></div>
+    filtros = ('<label>Categoría<select id="cat"></select></label>'
+               '<span class="meta">Filtra el cruce SISMEPRE–SIAF, el origen de la categoría y resalta la categoría en el gráfico de municipalidades</span>')
+    cuerpo = """<div class="grid3">
+<div class="card"><h3>Controles de calidad por fuente (último estado de cada control)</h3><div id="g1"></div><div class="nota" id="n1"></div></div>
+<div class="card"><h3>Fuente de la categoría de cada municipalidad</h3><div id="g2"></div><div class="nota">Dos rutas: CLASIFICACION de SISMEPRE y CSV del profesor emparejado por nombre.</div></div>
+<div class="card"><h3>Municipalidades por categoría (RENAMU)</h3><div id="g3"></div><div class="nota" id="n3"></div></div></div>
+<div class="grid">
+<div class="card full"><h3>Consistencia del predial SIAF / SISMEPRE por año</h3><div id="g4"></div><div class="nota" id="nc"></div></div>
 <div class="card full"><h3 id="th">Hallazgos (controles en ALERTA o ERROR, último estado)</h3><div id="tb1" style="max-height:340px;overflow:auto"></div></div>
-<div class="card full"><h3>Cifras frente al documento del equipo</h3><div id="tb2"></div><div class="nota">“Referencia documento” = cifra calculada fuera del pipeline; no es reproducible. La verificación real está en tests/verificar_cifras.py.</div></div>
-<div class="card full"><h3 id="ti">Job de ingesta: última corrida</h3><div id="tb3" style="max-height:300px;overflow:auto"></div></div></div>"""
+<div class="card"><h3>Cifras frente al documento del equipo</h3><div id="tb2" style="max-height:420px;overflow:auto"></div><div class="nota">“Referencia documento” = cifra calculada fuera del pipeline; no es reproducible. La verificación real está en tests/verificar_cifras.py.</div></div>
+<div class="card"><h3 id="ti">Job de ingesta: última corrida</h3><div id="tb3" style="max-height:420px;overflow:auto"></div></div></div>"""
     js = """
-const capas=['todas'].concat(Object.keys(D.resumen_dq));opciones($('capa'),capas,null,'todas');
-function render(){const cb=D.cobertura,cap=$('capa').value;
- const h=D.hallazgos.filter(x=>cap==='todas'||x.capa===cap);const ing=D.ingesta.ejecucion||{};
- kpis([['Con categoría A–G',fmtPct(cb.renamu_con_categoria/cb.renamu_total),fmtNum(cb.renamu_con_categoria)+' de '+fmtNum(cb.renamu_total)+' municipalidades RENAMU'],
-  ['Cruce RENAMU ↔ SIAF por ubigeo',fmtNum(cb.renamu_en_siaf)+' / '+fmtNum(cb.renamu_total),fmtNum(cb.siaf_sin_renamu)+' entidades SIAF sin RENAMU (distritos nuevos)'],
-  ['Hallazgos ('+cap+')',fmtNum(h.length),'controles en ALERTA o ERROR'],
-  ['Última ingesta',ing.resultado||'–',(ing.fin||'')+' · '+fmtNum(ing.archivos_descubiertos)+' archivos']]);
- const cs=['A','B','C','D','E','F','G','SIN'];
- Plotly.react('g1',[{x:cs,y:cs.map(k=>cb.por_categoria[k]),type:'bar',marker:{color:cs.map(k=>COL[k])},text:cs.map(k=>fmtNum(cb.por_categoria[k])),textposition:'outside'}],
-  {...LAY('municipalidades')},{displayModeBar:false});
- $('nf').textContent='Origen de la categoría: '+Object.entries(cb.por_fuente).map(e=>e[0]+' '+fmtNum(e[1])).join(' · ')+'.';
+const CATS=['A','B','C','D','E','F','G'];
+opciones($('cat'),['TOTAL'].concat(CATS),['Todas (A–G)'].concat(CATS.map(c=>'Categoría '+c)),'TOTAL');
+const ORIGEN={SISMEPRE:'SISMEPRE (CLASIFICACION)',CSV_PROFESOR:'CSV del profesor (por nombre)',SISMEPRE_2019_2023:'SISMEPRE 2019–2023',SIN:'Sin categoría'};
+const EST={OK:'#1f7a4c',INFO:'#a0aec0',ALERTA:'#b7791f',ERROR:'#b83227'};
+function render(){const cb=D.cobertura,c=$('cat').value,cr=D.cruce_sismepre_siaf,q=D.calidad,ing=D.ingesta.ejecucion||{};
+ const x=cr[c]||{n:0},sin=cb.por_categoria.SIN;
+ kpis([['Con categoría A–G',fmtPct(cb.renamu_con_categoria/cb.renamu_total),fmtNum(cb.renamu_con_categoria)+' de '+fmtNum(cb.renamu_total)+' · '+fmtNum(sin)+' sin categoría'],
+  ['Rutas de categoría que coinciden',fmtPct(q.rutas_coinciden),fmtNum(q.rutas_iguales)+' de '+fmtNum(q.rutas_comparadas)+' con SISMEPRE y CSV a la vez'],
+  ['SISMEPRE vs SIAF (±5 %) · '+cr.anio,x.n?fmtPct(x.pct_dentro_5):'sin dato',fmtNum(x.n)+' entidades · mediana del cociente '+fmtNum(x.mediana,2)],
+  ['SISMEPRE: filas en cero',fmtPct(q.sismepre_filas_cero),'formularios 3A/3B sin montos: no reportó; se excluyen'],
+  ['RENAMU: celdas en blanco',fmtPct(q.renamu_celdas_blanco),'blancos o espacios: pasan a nulo en las columnas usadas']]);
+ $('aviso').textContent='Las fuentes cruzan por ubigeo ('+fmtNum(cb.renamu_en_siaf)+' de '+fmtNum(cb.renamu_total)+' municipalidades RENAMU están en SIAF); '
+  +fmtNum(sin)+' sin categoría; en '+cr.anio+' F y G no tienen predial comparable ('+fmtNum(cr.F.n)+' y '+fmtNum(cr.G.n)+').';
+ const pf=D.controles_por_fuente,fs=Object.keys(pf).sort((a,b)=>Object.values(pf[a]).reduce((s,v)=>s+v,0)-Object.values(pf[b]).reduce((s,v)=>s+v,0));
+ Plotly.react('g1',['OK','INFO','ALERTA','ERROR'].map(e=>({y:fs,x:fs.map(f=>pf[f][e]||0),name:e,type:'bar',orientation:'h',marker:{color:EST[e]}})),
+  {...LAY(''),barmode:'stack',margin:{t:10,r:10,b:40,l:130}},{displayModeBar:false});
+ const tot=Object.values(pf).reduce((s,o)=>s+Object.values(o).reduce((a,b)=>a+b,0),0),al=D.hallazgos.length;
+ $('n1').textContent=fmtNum(tot)+' controles automáticos; '+fmtNum(al)+' en ALERTA o ERROR. INFO = dato informativo, no es error.';
+ const por=c==='TOTAL'?cb.por_fuente:(cb.por_fuente_categoria[c]||{}),os=Object.keys(ORIGEN).filter(k=>k in cb.por_fuente).sort((a,b)=>(por[a]||0)-(por[b]||0));
+ Plotly.react('g2',[{y:os.map(k=>ORIGEN[k]),x:os.map(k=>por[k]||0),type:'bar',orientation:'h',marker:{color:'#1e8c7e'},text:os.map(k=>fmtNum(por[k]||0)),textposition:'outside'}],
+  {...LAY(''),margin:{t:10,r:40,b:40,l:190}},{displayModeBar:false});
+ const cs=CATS.concat(['SIN']);
+ Plotly.react('g3',[{x:cs,y:cs.map(k=>cb.por_categoria[k]),type:'bar',marker:{color:cs.map(k=>c==='TOTAL'||k===c?'#dd8a2e':'#cbd5e0')},text:cs.map(k=>fmtNum(cb.por_categoria[k])),textposition:'outside'}],
+  {...LAY('')},{displayModeBar:false});
+ $('n3').textContent='C tiene solo '+fmtNum(cb.por_categoria.C)+': se usan medianas y se declara el n.';
  const ys=Object.keys(D.consistencia_predial).filter(y=>!D.consistencia_predial[y].parcial);
  const yp=Object.keys(D.consistencia_predial).filter(y=>D.consistencia_predial[y].parcial);
- $('nc').textContent='≈ 1 = las dos fuentes dicen lo mismo. Barra = % de entidades a ±10 %.'+(yp.length?' Sin '+yp.join(', ')+' (año parcial: las fuentes tienen distintos meses cargados).':'');
- Plotly.react('g2',[{x:ys,y:ys.map(y=>D.consistencia_predial[y].pct_dentro_10*100),type:'bar',name:'% a ±10 %',marker:{color:'#cbd5e0'},yaxis:'y2'},{x:ys,y:ys.map(y=>D.consistencia_predial[y].mediana),mode:'lines+markers',name:'mediana SIAF/SISMEPRE',line:{color:'#002147'}}],
-  {...LAY('razón'),margin:{t:10,r:50,b:40,l:55},yaxis2:{overlaying:'y',side:'right',range:[0,100],title:'%'}},{displayModeBar:false});
- $('th').textContent=h.length+' hallazgos (controles en ALERTA o ERROR, último estado de cada control)';
- tabla('tb1',['Capa','Objeto','Control','Estado','Observado','Esperado','Detalle'],h.map(x=>[x.capa,x.objeto,x.control,x.estado,fmtNum(x.observado,4),fmtNum(x.esperado,4),x.detalle||'']),[4,5]);
+ $('nc').textContent='≈ 1 = las dos fuentes dicen lo mismo. Barra = % de entidades a ±5 %.'+(yp.length?' Sin '+yp.join(', ')+' (año parcial: las fuentes tienen distintos meses cargados).':'');
+ Plotly.react('g4',[{x:ys,y:ys.map(y=>D.consistencia_predial[y].pct_dentro_5*100),type:'bar',name:'% a ±5 %',marker:{color:'#2b6cb0'},yaxis:'y2'},{x:ys,y:ys.map(y=>D.consistencia_predial[y].mediana),mode:'lines+markers',name:'mediana SIAF/SISMEPRE',line:{color:'#002147'}}],
+  {...LAY('razón'),margin:{t:10,r:50,b:40,l:55},yaxis:{range:[0,2],title:'razón'},yaxis2:{overlaying:'y',side:'right',range:[0,100],title:'%'}},{displayModeBar:false});
+ $('th').textContent=al+' hallazgos (controles en ALERTA o ERROR, último estado de cada control)';
+ tabla('tb1',['Capa','Objeto','Control','Estado','Observado','Esperado','Detalle'],D.hallazgos.map(x=>[x.capa,x.objeto,x.control,x.estado,fmtNum(x.observado,4),fmtNum(x.esperado,4),x.detalle||'']),[4,5]);
  tabla('tb2',['Control','Observado (pipeline)','Referencia documento','Estado'],D.controles.map(x=>[x.descripcion,fmtNum(x.observado,3),fmtNum(x.referencia_documento,3),x.estado]),[1,2]);
- $('ti').textContent='Job de ingesta: última corrida '+(ing.id_ejecucion||'')+' ('+(ing.segundos||'?')+' s, '+(ing.gb_descargados||0)+' GB bajados)';
- tabla('tb3',['Fuente','Archivo','Método','Estado','MB','Filas','Segundos','SHA-256'],D.ingesta.archivos.map(x=>[x.fuente,x.archivo,x.metodo_obtencion,x.estado,fmtNum(x.bytes/1e6,1),fmtNum(x.filas),x.segundos,(x.sha256||'').slice(0,12)]),[4,5,6]);}
-$('capa').onchange=render;render();"""
-    acciones = [("Revisar las municipalidades sin categoría", "No están en SISMEPRE ni se pudieron emparejar por nombre con el CSV del profesor."),
-                ("Declarar el n por categoría", "F y G casi no reportan predial: sus indicadores SISMEPRE no son comparables."),
-                ("Mantener el job de ingesta diario", "El año en curso se actualiza solo; la auditoría registra cada archivo y su huella."),
-                ("Usar SISMEPRE para el predial", "SIAF y SISMEPRE coinciden en la mayoría: la cifra del predial es confiable.")]
-    return pagina(6, "¿En qué cifras se puede confiar?", "Cobertura de categorías, cruce por ubigeo, consistencia SIAF–SISMEPRE, hallazgos de calidad y auditoría de ingesta",
-                  filtros, cuerpo, acciones, "Auditoría del pipeline (data/audit: dq_checks, ingesta) y capa gold.", datos, js)
+ $('ti').textContent='Job de ingesta: última corrida '+(ing.resultado||'')+' · '+(ing.fin||'').replace('T',' ').slice(0,16)+' · '+fmtNum(ing.archivos_descubiertos)+' archivos · '+fmtNum(ing.segundos)+' s · '+fmtNum(ing.gb_descargados,2)+' GB';
+ tabla('tb3',['Fuente','Archivo','Método','Estado','MB','Filas','Segundos','SHA-256'],D.ingesta.archivos.map(x=>[x.fuente,x.archivo,x.metodo_obtencion,x.estado,fmtNum(x.bytes/1e6,1),fmtNum(x.filas),fmtNum(x.segundos,1),(x.sha256||'').slice(0,12)]),[4,5,6]);}
+$('cat').onchange=render;render();"""
+    acciones = [("Corregir llaves de las municipalidades sin categoría", "No están en SISMEPRE ni se emparejan por nombre con el CSV (homónimos sin llave geográfica)."),
+                ("Declarar el n por categoría", "F y G casi no reportan predial; C es la categoría más pequeña."),
+                ("Mantener el job de ingesta diario", "Cada archivo queda auditado (filas, huella SHA-256); el año en curso se actualiza solo."),
+                ("Usar SISMEPRE para el predial", "La mayoría de entidades coincide con el SIAF a ±5 %: la cifra del predial es confiable.")]
+    return pagina(6, "¿En qué cifras se puede confiar?",
+                  "Dashboard 6 · Analítico · control de calidad de datos · SIAF, SISMEPRE, RENAMU y categorías",
+                  filtros, cuerpo, acciones,
+                  "auditoría del pipeline (data/audit: dq_checks, ingesta) y capa gold; SIAF, SISMEPRE, RENAMU 2022 y CSV de categorías.", datos, js)
 
 
 DASHBOARDS = [

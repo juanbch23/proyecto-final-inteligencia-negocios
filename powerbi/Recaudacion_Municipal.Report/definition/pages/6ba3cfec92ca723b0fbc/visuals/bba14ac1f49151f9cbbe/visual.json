@@ -3,14 +3,14 @@
   "name": "bba14ac1f49151f9cbbe",
   "position": {
     "x": 25.3,
-    "y": 259.3,
-    "z": 3500,
-    "width": 393.8,
-    "height": 220.0,
-    "tabOrder": 3500
+    "y": 268.0,
+    "z": 4100,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4100
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "barChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,15 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_categoria"
+                      "Entity": "dq_checks"
                     }
                   },
-                  "Property": "categoria"
+                  "Property": "fuente"
                 }
               },
-              "queryRef": "dim_categoria.categoria",
-              "nativeQueryRef": "categoria",
-              "displayName": "categoria"
+              "queryRef": "dq_checks.fuente",
+              "nativeQueryRef": "fuente",
+              "displayName": "fuente"
             }
           ]
         },
@@ -42,12 +42,31 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D6 Municipalidades RENAMU"
+                  "Property": "D6 Controles"
                 }
               },
-              "queryRef": "_Medidas.D6 Municipalidades RENAMU",
-              "nativeQueryRef": "Municipalidades",
-              "displayName": "Municipalidades"
+              "queryRef": "_Medidas.D6 Controles",
+              "nativeQueryRef": "Controles",
+              "displayName": "Controles"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_checks"
+                    }
+                  },
+                  "Property": "estado"
+                }
+              },
+              "queryRef": "dq_checks.estado",
+              "nativeQueryRef": "estado",
+              "displayName": "estado"
             }
           ]
         }
@@ -56,16 +75,16 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "dim_categoria"
+                    "Entity": "_Medidas"
                   }
                 },
-                "Property": "categoria"
+                "Property": "D6 Controles"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ]
       }
@@ -129,14 +148,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "gridlineShow": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -192,7 +211,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -244,7 +263,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -273,7 +292,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#002147'"
+                      "Value": "'#3DA35D'"
                     }
                   }
                 }
@@ -290,261 +309,15 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "dim_categoria"
+                            "Entity": "dq_checks"
                           }
                         },
-                        "Property": "categoria"
+                        "Property": "estado"
                       }
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'A'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#2B6CB0'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_categoria"
-                          }
-                        },
-                        "Property": "categoria"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'B'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#38A169'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_categoria"
-                          }
-                        },
-                        "Property": "categoria"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'C'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D69E2E'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_categoria"
-                          }
-                        },
-                        "Property": "categoria"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'D'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#DD6B20'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_categoria"
-                          }
-                        },
-                        "Property": "categoria"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'E'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#9F7AEA'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_categoria"
-                          }
-                        },
-                        "Property": "categoria"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'F'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#718096'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_categoria"
-                          }
-                        },
-                        "Property": "categoria"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'G'"
+                        "Value": "'OK'"
                       }
                     }
                   }
@@ -577,21 +350,123 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "dim_categoria"
+                            "Entity": "dq_checks"
                           }
                         },
-                        "Property": "categoria"
+                        "Property": "estado"
                       }
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'SIN'"
+                        "Value": "'INFO'"
                       }
                     }
                   }
                 }
               }
             ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DD8A2E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dq_checks"
+                          }
+                        },
+                        "Property": "estado"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'ALERTA'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C94A4A'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dq_checks"
+                          }
+                        },
+                        "Property": "estado"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'ERROR'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "totals": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
           }
         }
       ]

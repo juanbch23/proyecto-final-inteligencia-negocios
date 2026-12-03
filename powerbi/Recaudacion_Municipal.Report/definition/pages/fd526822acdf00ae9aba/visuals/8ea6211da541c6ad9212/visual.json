@@ -3,11 +3,11 @@
   "name": "8ea6211da541c6ad9212",
   "position": {
     "x": 20.0,
-    "y": 1165.3,
-    "z": 6600,
+    "y": 694.7,
+    "z": 7300,
     "width": 1240.0,
-    "height": 24.0,
-    "tabOrder": 6600
+    "height": 22.7,
+    "tabOrder": 7300
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: SISMEPRE (MEF) rentas_esat_estadistica_atm: emisión = mes 13 del formulario 3A; recaudación = suma de meses del 3B (mes 13 si no hay los 12).",
+                    "value": "Fuente: SISMEPRE (MEF), estadística predial (formularios 3A y 3B): cobranza corriente = recaudación ordinaria / emisión afecta; válidas ≤ 150 %. Soles corrientes.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

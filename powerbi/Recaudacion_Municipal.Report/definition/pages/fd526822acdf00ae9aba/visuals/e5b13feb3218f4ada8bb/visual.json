@@ -3,11 +3,11 @@
   "name": "e5b13feb3218f4ada8bb",
   "position": {
     "x": 25.3,
-    "y": 299.3,
-    "z": 4600,
-    "width": 602.7,
-    "height": 196.0,
-    "tabOrder": 4600
+    "y": 268.0,
+    "z": 4200,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4200
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -42,27 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D3 p25"
-                }
-              },
-              "queryRef": "_Medidas.D3 p25",
-              "nativeQueryRef": "p25",
-              "displayName": "p25"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
                   "Property": "D3 A"
                 }
               },
               "queryRef": "_Medidas.D3 A",
-              "nativeQueryRef": "Mediana",
-              "displayName": "Mediana"
+              "nativeQueryRef": "Actual (A)",
+              "displayName": "Actual (A)"
             },
             {
               "field": {
@@ -72,12 +57,27 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D3 p75"
+                  "Property": "D3 C"
                 }
               },
-              "queryRef": "_Medidas.D3 p75",
-              "nativeQueryRef": "p75",
-              "displayName": "p75"
+              "queryRef": "_Medidas.D3 C",
+              "nativeQueryRef": "Meta (C)",
+              "displayName": "Meta (C)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "D3 P"
+                }
+              },
+              "queryRef": "_Medidas.D3 P",
+              "nativeQueryRef": "Potencial (P)",
+              "displayName": "Potencial (P)"
             }
           ]
         }
@@ -303,25 +303,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#90CDF4'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.D3 p25"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#002147'"
+                      "Value": "'#2E6DB4'"
                     }
                   }
                 }
@@ -339,7 +321,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#2B6CB0'"
+                      "Value": "'#1E8C7E'"
                     }
                   }
                 }
@@ -347,7 +329,25 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D3 p75"
+            "metadata": "_Medidas.D3 C"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A96A3'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.D3 P"
           }
         }
       ]

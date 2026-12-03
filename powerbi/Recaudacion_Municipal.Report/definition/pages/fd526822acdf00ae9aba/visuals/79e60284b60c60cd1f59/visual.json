@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "79e60284b60c60cd1f59",
   "position": {
-    "x": 442.2,
-    "y": 222.7,
+    "x": 529.6,
+    "y": 193.3,
     "z": 3000,
-    "width": 187.1,
-    "height": 33.3,
+    "width": 223.5,
+    "height": 28.0,
     "tabOrder": 3000
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "percentil 75 de la categoría",
+                    "value": "Entre municipalidades",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#4A5568"
+                      "fontSize": "9pt",
+                      "color": "#718096"
                     }
                   }
                 ]

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "1da503525a4945b736dc",
   "position": {
-    "x": 1025.9,
-    "y": 149.3,
-    "z": 3700,
-    "width": 228.8,
-    "height": 22.7,
-    "tabOrder": 3700
+    "x": 1029.9,
+    "y": 128.0,
+    "z": 3600,
+    "width": 223.5,
+    "height": 24.0,
+    "tabOrder": 3600
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "INDICADOR ANALÍTICO (MEDIANA)",
+                    "value": "Predial por trabajador",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

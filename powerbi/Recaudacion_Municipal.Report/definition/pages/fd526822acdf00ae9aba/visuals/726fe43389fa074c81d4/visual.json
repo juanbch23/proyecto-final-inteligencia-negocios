@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "726fe43389fa074c81d4",
   "position": {
-    "x": 26.7,
-    "y": 761.3,
-    "z": 5200,
-    "width": 600.0,
-    "height": 24.0,
-    "tabOrder": 5200
+    "x": 864.0,
+    "y": 545.3,
+    "z": 4900,
+    "width": 386.7,
+    "height": 28.0,
+    "tabOrder": 4900
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Verde: alcanza la meta C · ámbar: a menos de 10 % · rojo: más lejos.",
+                    "value": "Cuánto falta para llegar a la meta.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
+                      "fontSize": "9pt",
                       "color": "#718096"
                     }
                   }

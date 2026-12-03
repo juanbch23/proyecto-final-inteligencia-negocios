@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "1a8bec3fb18cf9291016",
   "position": {
-    "x": 338.0,
-    "y": 222.7,
-    "z": 2600,
-    "width": 291.3,
-    "height": 33.3,
-    "tabOrder": 2600
+    "x": 279.5,
+    "y": 193.3,
+    "z": 2500,
+    "width": 223.5,
+    "height": 28.0,
+    "tabOrder": 2500
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "5 prácticas",
+                    "value": "Sistema de administración tributaria",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#4A5568"
+                      "fontSize": "9pt",
+                      "color": "#718096"
                     }
                   }
                 ]

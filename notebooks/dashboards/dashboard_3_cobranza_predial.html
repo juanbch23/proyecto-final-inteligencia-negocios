@@ -19,6 +19,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
 .card h3{font-size:.92rem;color:var(--navy);margin-bottom:4px}.card .nota{font-size:.76rem;color:var(--muted);margin-top:4px}
 .full{grid-column:1/-1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left}
 th{background:#edf2f7;color:var(--navy)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .ALERTA{color:var(--amber);font-weight:700}.ERROR{color:var(--red);font-weight:700}.OK{color:var(--green);font-weight:700}.INFO{color:var(--slate)}
@@ -26,11 +27,11 @@ th{background:#edf2f7;color:var(--navy)}td.n{text-align:right;font-variant-numer
 .acc{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:8px;padding:10px}
 .acc b{color:var(--navy);font-size:.86rem}.acc p{font-size:.8rem;color:var(--slate);margin-top:3px}
 .pie{font-size:.75rem;color:var(--muted);margin-top:10px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:900px){.grid,.grid3{grid-template-columns:1fr}}
 </style></head>
 <body><div class="wrap">
 <div class="head"><div class="meta">Dashboard 3 de 6 · Recaudación municipal (SIAF + SISMEPRE + RENAMU)</div><h1>¿Cuánto del predial emitido se cobra?</h1><h2>Cobranza corriente del predial (3.5) = recaudación ordinaria del año / emisión afecta, por categoría</h2>
-<div class="meta">Datos: capa gold del pipeline medallón · generado 02/12/2026 22:22</div></div>
+<div class="meta">Datos: capa gold del pipeline medallón · generado 03/12/2026 13:39</div></div>
 <div class="bar"><label>Año<select id="anio"></select></label><label>Categoría<select id="cat"></select></label><span class="aviso" id="aviso"></span></div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
@@ -54,7 +55,7 @@ function opciones(sel,valores,etiquetas,defecto){sel.innerHTML='';valores.forEac
 function kpis(lista){$('kpis').innerHTML=lista.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]||''}</div></div>`).join('');}
 function tabla(id,cab,filas,num){$(id).innerHTML='<table><tr>'+cab.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+filas.map(f=>'<tr>'+f.map((c,i)=>`<td class="${(num||[]).includes(i)?'n':''} ${['OK','ALERTA','ERROR','INFO'].includes(c)?c:''}">${c==null?'–':c}</td>`).join('')+'</tr>').join('')+'</table>';}
 
-const anios=D.anios.map(String);opciones($('anio'),anios,null,anios.filter(a=>!D.anios_info[a]||!D.anios_info[a].parcial).slice(-1)[0]);
+const anios=D.anios.map(String);opciones($('anio'),anios,null,anios.includes('2021')?'2021':anios.filter(a=>!D.anios_info[a]||!D.anios_info[a].parcial).slice(-1)[0]);
 opciones($('cat'),D.categorias,D.categorias.map(c=>c==='TOTAL'?'Todas (A–G)':c),'TOTAL');
 const cs=['A','B','C','D','E','F','G'];
 function render(){const a=$('anio').value,c=$('cat').value,P=D.por_anio[a],r=P[c]||{},inf=D.anios_info[a]||{};

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "304da97bef40f82ba6b9",
   "position": {
-    "x": 653.3,
-    "y": 275.3,
-    "z": 4000,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 4000
+    "x": 446.7,
+    "y": 240.0,
+    "z": 4300,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4300
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Índice de capacidad 3.9 y sus subíndices (mediana por categoría)",
+                    "value": "Prácticas del cuestionario SISMEPRE (% Sí)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

@@ -7,6 +7,7 @@ que devuelven estas funciones, y tests/verificar_cifras.py lo compara con un cá
 from __future__ import annotations
 
 import csv
+import re
 import math
 from pathlib import Path
 
@@ -83,7 +84,8 @@ def datos_d1() -> dict:
     def agrega(df):
         pim, rec = df.pim.sum(), df.recaudado.sum()
         con_pim = df[df.pim > 0]
-        return {"n_entidades": int(df.sec_ejec.nunique()), "pia": _f(df.pia.sum(), 0), "pim": _f(pim, 0),
+        con_pia = df[df.pia > 0]   # razón PIM / PIA solo donde hay PIA (hay rubros con PIM sin PIA)
+        return {"pim_pia": _f(con_pia.pim.sum() / con_pia.pia.sum()) if len(con_pia) and con_pia.pia.sum() else None,"n_entidades": int(df.sec_ejec.nunique()), "pia": _f(df.pia.sum(), 0), "pim": _f(pim, 0),
                 "recaudado": _f(rec, 0), "ejecucion": _f(rec / pim) if pim else None,
                 "pct_alcanzan_pim": _f((con_pim.recaudado >= con_pim.pim).mean()) if len(con_pim) else None,
                 "recaudado_sf": _f(df.recaudado_sf.sum(), 0), "pim_sf": _f(df.pim_sf.sum(), 0)}
@@ -199,6 +201,29 @@ def _ultimo_por_control(dq: pd.DataFrame) -> pd.DataFrame:
     return dq.drop_duplicates(["capa", "objeto", "control"], keep="last")
 
 
+ANIO_CRUCE = 2021   # año del cruce SIAF–SISMEPRE en la tarjeta (mismo corte que RENAMU finanzas y D5)
+
+
+def fuente_control(capa: str, objeto: str) -> str:
+    """Fuente de datos a la que pertenece un control de calidad (misma regla que la columna dq_checks[fuente] de Power BI)."""
+    o = objeto.lower()
+    if "dim_municipalidad" in o:
+        return "Cruce entre fuentes"
+    if capa == "gold":
+        return "Indicadores (gold)"
+    if "categorias" in o or "sismepre_categoria" in o:
+        return "Categorías"
+    for clave, nombre in (("siaf", "SIAF"), ("sismepre", "SISMEPRE"), ("renamu", "RENAMU")):
+        if clave in o:
+            return nombre
+    return "Otros"
+
+
+def _resumen_cruce(g: pd.DataFrame) -> dict:
+    return {"n": int(len(g)), "mediana": _f(g.ratio.median()) if len(g) else None,
+            "pct_dentro_5": _f(((g.ratio - 1).abs() <= 0.05).mean()) if len(g) else None}
+
+
 def datos_d6() -> dict:
     dim = gold("dim_municipalidad")
     ren = dim[dim.en_renamu]
@@ -207,11 +232,13 @@ def datos_d6() -> dict:
         "renamu_con_categoria": int((ren.categoria != "SIN").sum()),
         "por_categoria": {c: int((ren.categoria == c).sum()) for c in CATS + ["SIN"]},
         "por_fuente": {k: int(v) for k, v in ren.fuente_categoria.value_counts().items()},
+        "por_fuente_categoria": {c: {k: int(v) for k, v in ren[ren.categoria == c].fuente_categoria.value_counts().items()}
+                                 for c in CATS},
         "renamu_en_siaf": int(ren.en_siaf.sum()),
         "siaf_sin_renamu": int((dim.en_siaf & ~dim.en_renamu).sum()),
     }
     # Consistencia del predial SIAF vs SISMEPRE (por entidad y año)
-    s = gold("fact_siaf_muni_anio")[["sec_ejec", "anio", "recaudado_predial_siaf"]]
+    s = gold("fact_siaf_muni_anio")[["sec_ejec", "anio", "recaudado_predial_siaf", "categoria"]]
     p = gold("fact_indicador_muni")
     p = p[p.indicador_id == "3.6"][["sec_ejec", "anio", "numerador"]].rename(columns={"numerador": "predial_sismepre"})
     j = s.merge(p, on=["sec_ejec", "anio"])
@@ -219,13 +246,27 @@ def datos_d6() -> dict:
     j["ratio"] = j.recaudado_predial_siaf / j.predial_sismepre
     consistencia = {str(int(a)): {"n": int(len(g)), "mediana": _f(g.ratio.median()),
                                   "pct_dentro_10": _f(((g.ratio - 1).abs() <= 0.10).mean()),
+                                  "pct_dentro_5": _f(((g.ratio - 1).abs() <= 0.05).mean()),
                                   "parcial": int(a) in config.ANIOS_PARCIALES}
                     for a, g in j.groupby("anio")}
+    jc = j[j.anio == ANIO_CRUCE]
+    cruce = {"anio": ANIO_CRUCE, "TOTAL": _resumen_cruce(jc), **{c: _resumen_cruce(jc[jc.categoria == c]) for c in CATS}}
     # Hallazgos: último estado de cada control
     dq = leer("dq_checks")
-    hallazgos, resumen_dq = [], {}
+    hallazgos, resumen_dq, por_fuente_dq, calidad = [], {}, {}, {}
     if not dq.empty:
         u = _ultimo_por_control(dq)
+        u = u.assign(fuente=[fuente_control(c, o) for c, o in zip(u.capa, u.objeto)])
+        por_fuente_dq = {f: {k: int(v) for k, v in g.estado.value_counts().items()} for f, g in u.groupby("fuente")}
+
+        def _ctrl(nombre):
+            r = u[u.control == nombre]
+            return (None, None) if r.empty else (_f(r.iloc[-1].observado, 4), None if pd.isna(r.iloc[-1].detalle) else str(r.iloc[-1].detalle))
+        calidad["rutas_coinciden"], det = _ctrl("csv_vs_sismepre_misma_categoria")
+        m = re.match(r"\s*(\d+) de (\d+)", det or "")
+        calidad["rutas_iguales"], calidad["rutas_comparadas"] = (int(m.group(1)), int(m.group(2))) if m else (None, None)
+        calidad["sismepre_filas_cero"], _ = _ctrl("pct_filas_todo_cero")
+        calidad["renamu_celdas_blanco"], _ = _ctrl("pct_celdas_en_blanco")
         resumen_dq = {capa: {k: int(v) for k, v in g.estado.value_counts().items()} for capa, g in u.groupby("capa")}
         h = u[u.estado.isin(["ALERTA", "ERROR"])].sort_values(["estado", "capa", "objeto"])
         hallazgos = [{"capa": r.capa, "objeto": r.objeto, "control": r.control, "estado": r.estado,
@@ -251,7 +292,8 @@ def datos_d6() -> dict:
                                 "segundos": None if pd.isna(r.segundos) else float(r.segundos),
                                 "sha256": None if pd.isna(r.sha256) else r.sha256}
                                for r in ca.itertuples()]
-    return {"cobertura": cobertura, "consistencia_predial": consistencia, "resumen_dq": resumen_dq,
+    return {"cobertura": cobertura, "consistencia_predial": consistencia, "cruce_sismepre_siaf": cruce,
+            "calidad": calidad, "controles_por_fuente": por_fuente_dq, "resumen_dq": resumen_dq,
             "hallazgos": hallazgos, "controles": controles, "ingesta": ingesta}
 
 

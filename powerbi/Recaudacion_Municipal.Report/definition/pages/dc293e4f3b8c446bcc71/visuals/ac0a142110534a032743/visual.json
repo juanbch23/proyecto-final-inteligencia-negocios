@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "ac0a142110534a032743",
   "position": {
-    "x": 963.3,
-    "y": 149.3,
-    "z": 3200,
-    "width": 291.3,
-    "height": 22.7,
-    "tabOrder": 3200
+    "x": 779.7,
+    "y": 128.0,
+    "z": 3100,
+    "width": 223.5,
+    "height": 24.0,
+    "tabOrder": 3100
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "PRÁCTICA ELEGIDA (% QUE DICE SÍ)",
+                    "value": "Área de ejecución coactiva",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

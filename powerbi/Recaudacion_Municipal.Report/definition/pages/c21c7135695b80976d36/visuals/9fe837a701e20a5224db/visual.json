@@ -3,11 +3,11 @@
   "name": "9fe837a701e20a5224db",
   "position": {
     "x": 270.1,
-    "y": 146.7,
-    "z": 2400,
+    "y": 124.0,
+    "z": 2300,
     "width": 239.5,
-    "height": 114.7,
-    "tabOrder": 2400
+    "height": 100.0,
+    "tabOrder": 2300
   },
   "visual": {
     "visualType": "shape",
@@ -25,7 +25,7 @@
             "roundEdge": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "4D"
                 }
               }
             }
@@ -74,7 +74,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#D5DCE6'"
                     }
                   }
                 }

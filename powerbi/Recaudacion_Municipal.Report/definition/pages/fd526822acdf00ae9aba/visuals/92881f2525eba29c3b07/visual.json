@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "92881f2525eba29c3b07",
   "position": {
-    "x": 442.2,
-    "y": 149.3,
+    "x": 529.6,
+    "y": 128.0,
     "z": 2800,
-    "width": 187.1,
-    "height": 22.7,
+    "width": 223.5,
+    "height": 24.0,
     "tabOrder": 2800
   },
   "visual": {
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "POTENCIAL (P)",
+                    "value": "Dispersión p10 – p90",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

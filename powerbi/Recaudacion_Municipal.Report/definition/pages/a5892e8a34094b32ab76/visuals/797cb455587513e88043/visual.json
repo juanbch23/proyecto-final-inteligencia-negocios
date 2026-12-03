@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "797cb455587513e88043",
   "position": {
-    "x": 29.3,
-    "y": 803.3,
-    "z": 5400,
-    "width": 533.3,
+    "x": 33.3,
+    "y": 589.3,
+    "z": 5100,
+    "width": 600.0,
     "height": 21.3,
-    "tabOrder": 5400
+    "tabOrder": 5100
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Acciones y decisiones que habilita",
+                    "value": "Acciones y decisiones que habilita este dashboard",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",
-                      "color": "#002147",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

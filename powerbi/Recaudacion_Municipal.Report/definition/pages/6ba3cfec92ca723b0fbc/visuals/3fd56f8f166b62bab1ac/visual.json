@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "3fd56f8f166b62bab1ac",
   "position": {
-    "x": 650.7,
-    "y": 109.3,
-    "z": 2600,
-    "width": 291.3,
-    "height": 22.7,
-    "tabOrder": 2600
+    "x": 529.6,
+    "y": 128.0,
+    "z": 2700,
+    "width": 223.5,
+    "height": 24.0,
+    "tabOrder": 2700
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "HALLAZGOS",
+                    "value": "SISMEPRE vs SIAF (±5 %) · 2021",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

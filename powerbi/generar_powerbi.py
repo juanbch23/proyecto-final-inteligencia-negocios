@@ -90,7 +90,18 @@ def m_parquet(subruta: str, cols, con_run_id: bool) -> str:
 # --- columnas calculadas -----------------------------------------------------------
 COL_CALC = {
     "dq_checks": [("es_ultimo", "boolean",
-                   "dq_checks[ts] = CALCULATE(MAX(dq_checks[ts]), ALLEXCEPT(dq_checks, dq_checks[capa], dq_checks[objeto], dq_checks[control]))")],
+                   "dq_checks[ts] = CALCULATE(MAX(dq_checks[ts]), ALLEXCEPT(dq_checks, dq_checks[capa], dq_checks[objeto], dq_checks[control]))"),
+                  # misma regla que dash_datos.fuente_control
+                  ("fuente", "string",
+                   'SWITCH(TRUE(), CONTAINSSTRING(dq_checks[objeto], "dim_municipalidad"), "Cruce entre fuentes", '
+                   'dq_checks[capa] = "gold", "Indicadores (gold)", '
+                   'CONTAINSSTRING(dq_checks[objeto], "categorias") || CONTAINSSTRING(dq_checks[objeto], "sismepre_categoria"), "Categorías", '
+                   'CONTAINSSTRING(dq_checks[objeto], "siaf"), "SIAF", CONTAINSSTRING(dq_checks[objeto], "sismepre"), "SISMEPRE", '
+                   'CONTAINSSTRING(dq_checks[objeto], "renamu"), "RENAMU", "Otros")')],
+    "dim_municipalidad": [("origen_categoria", "string",
+                           'SWITCH(dim_municipalidad[fuente_categoria], "SISMEPRE", "SISMEPRE (CLASIFICACION)", '
+                           '"CSV_PROFESOR", "CSV del profesor (por nombre)", "SISMEPRE_2019_2023", "SISMEPRE 2019–2023", '
+                           '"SIN", "Sin categoría", dim_municipalidad[fuente_categoria])')],
 }
 
 # --- tablas calculadas (filtros desconectados y tablas derivadas) -------------------
@@ -127,8 +138,8 @@ TABLAS_CALC = {
                         'RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta])',
                         [("fuente", "string", True), ("practica", "string", True), ("etiqueta", "string", True), ("opcion", "string", False)]),
     "Prácticas filas": ('VAR p = DISTINCT(SELECTCOLUMNS(FILTER(mart_practicas_capacidad, mart_practicas_capacidad[tipo_muni] = "Todos"), "fuente", mart_practicas_capacidad[fuente], "practica", mart_practicas_capacidad[practica], "etiqueta", mart_practicas_capacidad[etiqueta]))\n'
-                        'RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta])',
-                        [("fuente", "string", True), ("practica", "string", True), ("etiqueta", "string", True), ("opcion", "string", False)]),
+                        'RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta], "corta", VAR e = SUBSTITUTE([etiqueta], "Procedimiento: ", "") RETURN UPPER(LEFT(e, 1)) & MID(e, 2, 200))',
+                        [("fuente", "string", True), ("practica", "string", True), ("etiqueta", "string", True), ("opcion", "string", False), ("corta", "string", False)]),
     "Sel Año D5": ('DISTINCT(SELECTCOLUMNS(mart_cobranza_capacidad, "anio", mart_cobranza_capacidad[anio]))',
                    [("anio", "int64", False)]),
     "Sel Grupo D5": ('DATATABLE("grupo", STRING, "etiqueta", STRING, "orden", INTEGER, {{"A-E", "A–E juntas", 0}, {"A", "Categoría A", 1}, {"B", "Categoría B", 2}, {"C", "Categoría C", 3}, {"D", "Categoría D", 4}, {"E", "Categoría E", 5}})',
@@ -137,12 +148,12 @@ TABLAS_CALC = {
                          [("indicador_id", "string", True), ("etiqueta", "string", False)]),
     "Tercil": ('DATATABLE("nivel", STRING, "orden", INTEGER, {{"bajo", 1}, {"medio", 2}, {"alto", 3}})',
                [("nivel", "string", False), ("orden", "int64", True)]),
-    "consistencia_predial": ('VAR s = SELECTCOLUMNS(fact_siaf_muni_anio, "sec_ejec", fact_siaf_muni_anio[sec_ejec] & "", "anio", fact_siaf_muni_anio[anio] + 0, "siaf", fact_siaf_muni_anio[recaudado_predial_siaf])\n'
+    "consistencia_predial": ('VAR s = SELECTCOLUMNS(fact_siaf_muni_anio, "sec_ejec", fact_siaf_muni_anio[sec_ejec] & "", "anio", fact_siaf_muni_anio[anio] + 0, "siaf", fact_siaf_muni_anio[recaudado_predial_siaf], "categoria", fact_siaf_muni_anio[categoria])\n'
                              'VAR p = SELECTCOLUMNS(FILTER(fact_indicador_muni, fact_indicador_muni[indicador_id] = "3.6"), "sec_ejec", fact_indicador_muni[sec_ejec] & "", "anio", fact_indicador_muni[anio] + 0, "sismepre", fact_indicador_muni[numerador])\n'
                              'VAR j = FILTER(NATURALINNERJOIN(s, p), [sismepre] > 0 && [siaf] > 0)\n'
                              'RETURN ADDCOLUMNS(j, "ratio", [siaf] / [sismepre])',
                              [("sec_ejec", "string", False), ("anio", "int64", False), ("siaf", "double", False),
-                              ("sismepre", "double", False), ("ratio", "double", False)]),
+                              ("categoria", "string", False), ("sismepre", "double", False), ("ratio", "double", False)]),
     "hallazgos": ('SELECTCOLUMNS(FILTER(dq_checks, dq_checks[es_ultimo] && dq_checks[estado] IN {"ALERTA", "ERROR"}), "capa", dq_checks[capa], "objeto", dq_checks[objeto], "control", dq_checks[control], "estado", dq_checks[estado], "observado", dq_checks[observado], "esperado", dq_checks[esperado], "detalle", LEFT(dq_checks[detalle], 220))',
                   [("capa", "string", False), ("objeto", "string", False), ("control", "string", False), ("estado", "string", False),
                    ("observado", "double", False), ("esperado", "double", False), ("detalle", "string", False)]),
@@ -270,7 +281,8 @@ RETURN "RENAMU 2022, finanzas " & {anio} & " · " & IF(c = "TOTAL", "todas las c
 def medidas_d3():
     F = "D3 Cobranza"
     medida(F, "D3 Año", ENT, """
-VAR def = MAXX(FILTER(ALL('Sel Año D3'), NOT 'Sel Año D3'[es_parcial]), 'Sel Año D3'[anio])
+VAR def = IF(COUNTROWS(FILTER(ALL('Sel Año D3'), 'Sel Año D3'[anio] = 2021)) > 0, 2021,
+    MAXX(FILTER(ALL('Sel Año D3'), NOT 'Sel Año D3'[es_parcial]), 'Sel Año D3'[anio]))
 VAR s = SELECTEDVALUE('Sel Año D3'[anio])
 RETURN IF(ISBLANK(s), def, s)""")
     for campo, fmt in (("n", NUM), ("A", PCT), ("C", PCT), ("P", PCT), ("agregado", PCT), ("latencia", PCT),
@@ -402,6 +414,47 @@ RETURN IF(ISINSCOPE(dim_categoria[categoria]),
     parcial = "LOOKUPVALUE(dim_anio[es_parcial], dim_anio[anio], SELECTEDVALUE(consistencia_predial[anio]))"
     medida(F, "D6 Mediana SIAF/SISMEPRE (años completos)", DEC2, f"IF({parcial}, BLANK(), [D6 Mediana SIAF/SISMEPRE])")
     medida(F, "D6 % a 10% (años completos)", PCT, f"IF({parcial}, BLANK(), [D6 % a 10%])")
+    medida(F, "D6 % a 5%", PCT, "DIVIDE(COUNTROWS(FILTER(consistencia_predial, ABS(consistencia_predial[ratio] - 1) <= 0.05)), COUNTROWS(consistencia_predial))")
+    medida(F, "D6 % a 5% (años completos)", PCT, f"IF({parcial}, BLANK(), [D6 % a 5%])")
+    medida(F, "D6 Categoría", "", "SELECTEDVALUE('Sel Categoría'[categoria], \"TOTAL\")")
+    cruce = ("CALCULATE({m}, consistencia_predial[anio] = 2021, "
+             "FILTER(ALL(consistencia_predial[categoria]), [D6 Categoría] = \"TOTAL\" || consistencia_predial[categoria] = [D6 Categoría]))")
+    medida(F, "D6 Cruce n", NUM, cruce.format(m="COUNTROWS(consistencia_predial)") + " + 0")
+    medida(F, "D6 Cruce % a 5%", PCT, cruce.format(m="[D6 % a 5%]"))
+    medida(F, "D6 Cruce mediana", DEC2, cruce.format(m="[D6 Mediana SIAF/SISMEPRE]"))
+    medida(F, "D6 Txt cruce valor", "", "IF([D6 Cruce n] = 0, \"sin dato\", FORMAT([D6 Cruce % a 5%], \"0.0%\"))")
+    medida(F, "D6 Txt cruce detalle", "", "\"n = \" & FORMAT([D6 Cruce n], \"#,0\") & IF([D6 Cruce n] = 0, \" con predial en ambas\", \" · mediana \" & FORMAT([D6 Cruce mediana], \"0.00\"))")
+    medida(F, "D6 Municipalidades por origen", NUM,
+           "CALCULATE(COUNTROWS(dim_municipalidad), dim_municipalidad[en_renamu] = TRUE(), "
+           "FILTER(ALL(dim_municipalidad[categoria]), [D6 Categoría] = \"TOTAL\" || dim_municipalidad[categoria] = [D6 Categoría])) + 0")
+    medida(F, "D6 Municipalidades elegida", NUM,
+           "IF([D6 Categoría] = \"TOTAL\" || SELECTEDVALUE(dim_categoria[categoria]) = [D6 Categoría], [D6 Municipalidades RENAMU])")
+    medida(F, "D6 Municipalidades otras", NUM,
+           "IF([D6 Categoría] = \"TOTAL\" || SELECTEDVALUE(dim_categoria[categoria]) = [D6 Categoría], BLANK(), [D6 Municipalidades RENAMU])")
+    dqv = "CALCULATE(MAX(dq_checks[{c}]), dq_checks[es_ultimo] = TRUE(), dq_checks[control] = \"{k}\")"
+    medida(F, "D6 Rutas coinciden", PCT, dqv.format(c="observado", k="csv_vs_sismepre_misma_categoria"))
+    medida(F, "D6 SISMEPRE filas en cero", PCT, dqv.format(c="observado", k="pct_filas_todo_cero"))
+    medida(F, "D6 RENAMU celdas en blanco", PCT, dqv.format(c="observado", k="pct_celdas_en_blanco"))
+    medida(F, "D6 Rutas iguales", NUM, f"""
+VAR d = {dqv.format(c="detalle", k="csv_vs_sismepre_misma_categoria")}
+VAR p = SEARCH(" de ", d, 1, 0)
+RETURN IF(p > 0, VALUE(TRIM(LEFT(d, p - 1))))""")
+    medida(F, "D6 Rutas comparadas", NUM, f"""
+VAR d = {dqv.format(c="detalle", k="csv_vs_sismepre_misma_categoria")}
+VAR p = SEARCH(" de ", d, 1, 0)
+VAR r = MID(d, p + 4, 50)
+VAR e = SEARCH(" ", r, 1, 0)
+RETURN IF(p > 0 && e > 0, VALUE(LEFT(r, e - 1)))""")
+    medida(F, "D6 Txt rutas", "", "FORMAT([D6 Rutas iguales], \"#,0\") & \" de \" & FORMAT([D6 Rutas comparadas], \"#,0\") & \" comparadas\"")
+    medida(F, "D6 Controles total", NUM, "CALCULATE(COUNTROWS(dq_checks), dq_checks[es_ultimo] = TRUE(), REMOVEFILTERS(dq_checks[fuente], dq_checks[estado]))")
+    medida(F, "D6 Txt controles", "", "FORMAT([D6 Controles total], \"#,0\") & \" controles; \" & FORMAT([D6 Hallazgos], \"#,0\") & \" en ALERTA o ERROR (INFO = informativo).\"")
+    medida(F, "D6 Contexto", "", """
+VAR f = CALCULATE([D6 Cruce n], 'Sel Categoría'[categoria] = "F", REMOVEFILTERS('Sel Categoría'))
+VAR g = CALCULATE([D6 Cruce n], 'Sel Categoría'[categoria] = "G", REMOVEFILTERS('Sel Categoría'))
+RETURN "Cruce por ubigeo: " & FORMAT([D6 RENAMU en SIAF], "#,0") & " de " & FORMAT([D6 RENAMU total], "#,0")
+    & "; " & FORMAT([D6 RENAMU total] - [D6 RENAMU con categoría], "#,0")
+    & " sin categoría; F y G sin predial comparable en 2021 (" & FORMAT(f, "#,0") & " y " & FORMAT(g, "#,0") & ")." """)
+    medida(F, "D6 Txt C", "", "\"C tiene solo \" & FORMAT(CALCULATE(COUNTROWS(dim_municipalidad), dim_municipalidad[en_renamu] = TRUE(), dim_municipalidad[categoria] = \"C\"), \"#,0\") & \": se usan medianas y se declara el n.\"")
     medida(F, "D6 Hallazgos", NUM, "COUNTROWS(hallazgos) + 0")
     medida(F, "D6 Controles", NUM, "CALCULATE(COUNTROWS(dq_checks), dq_checks[es_ultimo] = TRUE())")
     ult = """VAR ej = FILTER(ingesta_ejecuciones, ingesta_ejecuciones[resultado] <> "SOLO_DESCUBRIMIENTO")
@@ -410,17 +463,222 @@ VAR u = TOPN(1, ej, ingesta_ejecuciones[inicio], DESC)"""
     medida(F, "D6 Txt última ingesta", "", f"""{ult}
 RETURN MAXX(u, FORMAT(ingesta_ejecuciones[fin], "dd/mm/yyyy hh:nn") & " · " & FORMAT(ingesta_ejecuciones[archivos_descubiertos], "#,0") & " archivos · "
     & FORMAT(ingesta_ejecuciones[segundos], "#,0") & " s · " & FORMAT(ingesta_ejecuciones[gb_descargados], "0.00") & " GB")""")
-    medida(F, "D6 Txt categoría", "", "FORMAT([D6 RENAMU con categoría], \"#,0\") & \" de \" & FORMAT([D6 RENAMU total], \"#,0\") & \" municipalidades RENAMU\"")
+    medida(F, "D6 Txt categoría", "", "FORMAT([D6 RENAMU con categoría], \"#,0\") & \" de \" & FORMAT([D6 RENAMU total], \"#,0\") & \" · \" & FORMAT([D6 RENAMU total] - [D6 RENAMU con categoría], \"#,0\") & \" sin categoría\"")
     medida(F, "D6 Txt cruce", "", "FORMAT([D6 RENAMU en SIAF], \"#,0\") & \" / \" & FORMAT([D6 RENAMU total], \"#,0\")")
     medida(F, "D6 Txt SIAF sin RENAMU", "", "FORMAT([D6 SIAF sin RENAMU], \"#,0\") & \" entidades SIAF sin RENAMU (distritos nuevos)\"")
     medida(F, "D6 Txt hallazgos", "", "\"controles en ALERTA o ERROR\" & IF(ISFILTERED(hallazgos[capa]), \" · capa \" & SELECTEDVALUE(hallazgos[capa]), \" · todas las capas\")")
     medida(F, "D6 Txt parciales", "", """
 VAR p = CONCATENATEX(FILTER(dim_anio, dim_anio[es_parcial] && CONTAINS(consistencia_predial, consistencia_predial[anio], dim_anio[anio])), dim_anio[anio], ", ")
-RETURN "≈ 1 = las dos fuentes dicen lo mismo. Barra = % de entidades a ±10 %." & IF(p = "", "", " Sin " & p & " (año parcial: las fuentes tienen distintos meses cargados).")""")
+RETURN "≈ 1 = las dos fuentes dicen lo mismo. Barra = % de entidades a ±5 %." & IF(p = "", "", " Sin " & p & " (año parcial: las fuentes tienen distintos meses cargados).")""")
+
+
+# ------------------------------------------------------------------ diseño del prototipo (PPT v3.9)
+# categoría elegida en el filtro de botones de cualquier página (cada página tiene el suyo)
+SEL_PAGINA = """VAR sel = COALESCE(SELECTEDVALUE('Sel Categoría'[categoria]), SELECTEDVALUE('Sel Categoría D1'[categoria]),
+    IF(SELECTEDVALUE('Sel Grupo D5'[grupo]) <> "A-E", SELECTEDVALUE('Sel Grupo D5'[grupo])))"""
+
+
+def extremos(expr_v, tabla="ALL('Cat A-G'[categoria])", col="'Cat A-G'[categoria]"):
+    """DAX: tabla de categorías con su valor (sin vacíos) para buscar el mayor y el menor."""
+    return (f"VAR t = FILTER(ADDCOLUMNS({tabla}, \"v\", VAR k = {col} RETURN {expr_v}), NOT ISBLANK([v]))\n"
+            f"VAR mx = TOPN(1, t, [v], DESC)\nVAR mn = TOPN(1, t, [v], ASC)\n"
+            f"VAR cmx = MAXX(mx, {col})\nVAR vmx = MAXX(mx, [v])\nVAR cmn = MAXX(mn, {col})\nVAR vmn = MAXX(mn, [v])")
+
+
+def medidas_ppt():
+    G = "Diseño"
+    for nom, color in (("azul", "#2E6DB4"), ("teal", "#1E8C7E"), ("naranja", "#DD8A2E")):
+        medida(G, f"Color fijo {nom}", "", f"\"{color}\"")
+    for nom, color in (("azul", "#2E6DB4"), ("teal", "#1E8C7E"), ("naranja", "#DD8A2E")):
+        medida(G, f"Color {nom}", "", f"""{SEL_PAGINA}
+VAR x = COALESCE(SELECTEDVALUE('Cat A-G'[categoria]), SELECTEDVALUE(dim_categoria[categoria]))
+RETURN IF(ISBLANK(sel) || sel = "TOTAL" || x = sel, "{color}", "#CBD5E0")""")
+
+    # ---------------- D1
+    F = "D1 SIAF"
+    a22 = "CALCULATE({m}, dim_anio[anio] = 2022)"
+    medida(F, "D1 Lbl ejecución", "", "\"Ejecución \" & [D1 Año]")
+    medida(F, "D1 Lbl recaudado", "", "\"Recaudado \" & [D1 Año]")
+    medida(F, "D1 Lbl PIM", "", "\"PIM \" & [D1 Año]")
+    medida(F, "D1 Lbl PIA", "", "\"PIA \" & [D1 Año]")
+    medida(F, "D1 Lbl diferencia", "", "\"Recaudado − PIM \" & [D1 Año]")
+    for nom in ("Recaudado", "PIM", "PIA"):
+        medida(F, f"D1 {nom} txt", "", f"IF(ISBLANK([D1 {nom}]), \"–\", \"S/ \" & FORMAT([D1 {nom}] / 1000000, \"#,0\") & \" M\")")
+    medida(F, "D1 Ejecución 2022", PCT, a22.format(m="[D1 Ejecución serie]"))
+    medida(F, "D1 Txt ejecución 2022", "", "\"Meta 100 % del PIM · 2022: \" & FORMAT([D1 Ejecución 2022], \"0.0%\")")
+    medida(F, "D1 Primer año", ENT, "MINX(ALL(dim_anio), dim_anio[anio])")
+    medida(F, "D1 Txt recaudado inicio", "", """
+VAR a0 = [D1 Primer año]
+RETURN a0 & ": S/ " & FORMAT(CALCULATE([D1 Recaudado serie], dim_anio[anio] = a0) / 1000000, "#,0") & " M\"""")
+    for nom in ("PIM", "PIA"):
+        medida(F, f"D1 Txt {nom} 2022", "", f"\"2022: S/ \" & FORMAT({a22.format(m=f'[D1 {nom} serie]')} / 1000000, \"#,0\") & \" M\"")
+    medida(F, "D1 Diferencia (millones)", MILL, "DIVIDE([D1 Recaudado] - [D1 PIM], 1000000)")
+    medida(F, "D1 Diferencia txt", "", """
+VAR d = [D1 Diferencia (millones)]
+RETURN IF(ISBLANK(d), "–", IF(d >= 0, "+", "−") & "S/ " & FORMAT(ABS(d), "#,0") & " M")""")
+    medida(F, "D1 Desde supera", ENT, """
+VAR a = [D1 Año]
+VAR ultimo_bajo = MAXX(FILTER(ALL(dim_anio[anio]), dim_anio[anio] <= a && [D1 Recaudado serie] < [D1 PIM serie]), dim_anio[anio])
+RETURN IF(ultimo_bajo = a, BLANK(), IF(ISBLANK(ultimo_bajo), [D1 Primer año], ultimo_bajo + 1))""")
+    medida(F, "D1 Txt diferencia", "", """
+VAR s = [D1 Desde supera]
+RETURN "Meta 0 · " & IF(ISBLANK(s), "por debajo del PIM", "supera al PIM desde " & s)""")
+    for nom in ("PIA", "PIM", "Recaudado"):
+        medida(F, f"D1 {nom} mil M serie", "#,0.0", f"DIVIDE([D1 {nom} serie], 1000000000)")
+    medida(F, "D1 PIM/PIA serie", "0.0", """
+VAR c = SELECTEDVALUE('Sel Categoría D1'[categoria])
+RETURN CALCULATE(DIVIDE(SUM(fact_siaf_muni_anio[pim]), SUM(fact_siaf_muni_anio[pia])), fact_siaf_muni_anio[pia] > 0,
+    FILTER(ALL(fact_siaf_muni_anio[categoria]), ISBLANK(c) || fact_siaf_muni_anio[categoria] = c))""")
+    medida(F, "D1 Subtítulo", "", """
+VAR a = [D1 Año]
+VAR c = SELECTEDVALUE('Sel Categoría D1'[categoria])
+VAR s = [D1 Desde supera]
+RETURN IF(ISBLANK(c), "La ejecución es ", "Categoría " & c & ": la ejecución es ") & FORMAT([D1 Ejecución], "0.0%") & " en " & a
+    & IF(a <> 2022, " (2022: " & FORMAT([D1 Ejecución 2022], "0.0%") & ")", "")
+    & IF(ISBLANK(s), "; el recaudado no alcanza al PIM.", "; el recaudado supera al PIM desde " & s & ".")""")
+    medida(F, "D1 Meta", "", """
+VAR u = MAXX(FILTER(ALL(dim_anio), NOT dim_anio[es_parcial]), dim_anio[anio])
+RETURN "Dashboard 1 · Estratégico · indicador 3.1 · SIAF " & [D1 Primer año] & "–" & u""")
+    medida(F, "D1 Nota filtro", "", """
+VAR c = SELECTEDVALUE('Sel Categoría D1'[categoria])
+RETURN IF(ISBLANK(c), "Sin selección = todas las categorías", "Categoría " & c & " (clic de nuevo para quitar)")""")
+    medida(F, "D1 Txt quiebre", "", """
+VAR s = [D1 Desde supera]
+RETURN IF(ISBLANK(s), "El recaudado no alcanza al PIM en el año elegido.", "Desde " & s & " el recaudado supera al PIM (meta 100 %).")""")
+    medida(F, "D1 Txt PIM/PIA", "", """
+VAR t = ADDCOLUMNS(FILTER(ALL(dim_anio), NOT dim_anio[es_parcial]), "r", [D1 PIM/PIA serie])
+VAR mx = TOPN(1, t, [r], DESC)
+RETURN "Máximo de " & FORMAT(MAXX(mx, [r]), "0.0") & " en " & MAXX(mx, dim_anio[anio]) & "; solo entidades con PIA > 0.\"""")
+
+    # ---------------- D2
+    F = "D2 RENAMU"
+    anio2 = 'CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")'
+    for ind in ("3.2", "3.2b", "3.3", "3.3b", "3.4"):
+        medida(F, f"D2 {ind} agregado", PCT, f"{CAT}\nVAR a = {anio2}\nRETURN {RES('agregado', Q(ind), 'a', 'c')}")
+    for ind, extra in (("3.2", "rango"), ("3.2b", "composición, sin meta"), ("3.3", "rango"), ("3.3b", "composición"), ("3.4", "")):
+        if extra == "rango":
+            ex = extremos(RES("A", Q(ind), "a", "k"))
+            cuerpo = (f"{CAT}\nVAR a = {anio2}\n{ex}\nRETURN IF(c = \"TOTAL\", \"Mediana: \" & cmx & \" \" & FORMAT(vmx, \"0.0%\") & \" · \" & cmn & \" \" & FORMAT(vmn, \"0.0%\"),"
+                      f" \"Agregado · mediana \" & FORMAT([D2 {ind} A], \"0.0%\"))")
+        else:
+            cuerpo = f"\"Agregado · mediana \" & FORMAT([D2 {ind} A], \"0.0%\")" + (f" & \" · {extra}\"" if extra else "")
+        medida(F, f"D2 Txt kpi {ind}", "", cuerpo)
+    ex = extremos(RES("A", Q("3.2"), "a", "k"))
+    medida(F, "D2 Subtítulo", "", f"""{CAT}
+VAR a = {anio2}
+{ex}
+RETURN IF(c = "TOTAL", "La autonomía mediana va de " & FORMAT(vmx, "0.0%") & " en " & cmx & " a " & FORMAT(vmn, "0.0%") & " en " & cmn,
+        "Categoría " & c & ": autonomía mediana de " & FORMAT([D2 3.2 A], "0.0%"))
+    & "; la inversión pesa " & FORMAT([D2 3.3 agregado], "0.0%") & " del gasto.\"""")
+    medida(F, "D2 Meta", "", f"\"Dashboard 2 · Analítico · indicadores 3.2, 3.3 y 3.4 · RENAMU 2022 (finanzas \" & {anio2} & \")\"")
+    ex = extremos(RES("A", Q("3.3"), "a", "k"))
+    medida(F, "D2 Txt 3.3 nota", "", f"""VAR a = {anio2}
+{ex}
+RETURN "Menor gasto de capital: " & cmn & " (" & FORMAT(vmn, "0.0%") & "); mayor: " & cmx & " (" & FORMAT(vmx, "0.0%") & ").\"""")
+    medida(F, "D2 Txt 3.4 nota", "", f"""VAR a = {anio2}
+VAR n = COUNTROWS(FILTER(ALL('Cat A-G'[categoria]), VAR k = 'Cat A-G'[categoria] RETURN {RES("A", Q("3.4"), "a", "k")} >= 1))
+RETURN IF(n = 0, "Ninguna categoría llega a la meta de 100 %.", n & " de 7 categorías llegan a 100 %.")""")
+
+    # ---------------- D3
+    F = "D3 Cobranza"
+    for campo in ("p10", "p90"):
+        medida(F, f"D3 {campo}", PCT, f"{CAT}\nVAR a = [D3 Año]\nRETURN {RES(campo, Q('3.5'), 'a', 'c')}")
+    medida(F, "D3 Lbl cobranza", "", "\"Cobranza corriente \" & [D3 Año]")
+    medida(F, "D3 Meta C kpi", PCT, f"""{CAT}
+RETURN IF(c = "TOTAL", [D3 A] + 0.5 * ([D3 P] - [D3 A]), [D3 C])""")
+    medida(F, "D3 Lbl meta", "", f"{CAT}\nRETURN IF(c = \"TOTAL\", \"Meta nacional (C)\", \"Meta de la categoría (C)\")")
+    medida(F, "D3 Txt cobranza", "", "IF([D3 n] + 0 = 0, \"sin municipalidades con dato\", \"Mediana · n = \" & FORMAT([D3 n], \"#,0\") & \" · agregado \" & FORMAT([D3 agregado], \"0.0%\"))")
+    medida(F, "D3 Txt potencial", "", "\"Potencial (P) \" & FORMAT([D3 P], \"0.0%\")")
+    medida(F, "D3 Dispersión", "", "IF([D3 n] + 0 = 0, \"sin dato\", FORMAT([D3 p10], \"0.0%\") & \" – \" & FORMAT([D3 p90], \"0.0%\"))")
+    lat = extremos(RES("latencia", Q("3.5"), "a", "k"))
+    medida(F, "D3 Latencia kpi", PCT, f"""{CAT}
+VAR a = [D3 Año]
+{lat}
+RETURN IF(c = "TOTAL", vmx, [D3 latencia])""")
+    medida(F, "D3 Lbl latencia", "", f"{CAT}\nRETURN IF(c = \"TOTAL\", \"Mayor latencia\", \"Latencia (categoría \" & c & \")\")")
+    medida(F, "D3 Txt latencia", "", f"""{CAT}
+VAR a = [D3 Año]
+{lat}
+RETURN IF(c = "TOTAL", "Categoría " & cmx & " · menor: " & cmn & " " & FORMAT(vmn, "0.0%"), "(C − A) / C: cuánto falta para la meta")""")
+    nfg = "CALCULATE([D3 n] + 0, 'Sel Categoría'[categoria] = \"{k}\", REMOVEFILTERS('Sel Categoría'))"
+    medida(F, "D3 n F y G", NUM, f"{nfg.format(k='F')} + {nfg.format(k='G')}")
+    medida(F, "D3 Sin dato txt", "", "\"n = \" & FORMAT([D3 n F y G], \"#,0\")")
+    medida(F, "D3 Sin predial", NUM, """
+VAR a = [D3 Año]
+RETURN COUNTROWS(FILTER(dim_municipalidad, dim_municipalidad[en_siaf])) -
+    COUNTROWS(FILTER(fact_indicador_muni, fact_indicador_muni[indicador_id] = "3.5" && fact_indicador_muni[anio] = a))""")
+    medida(F, "D3 Txt sin predial", "", "FORMAT([D3 Sin predial], \"#,0\") & \" municipalidades sin predial \" & [D3 Año]")
+    sin_dato = ("VAR a = [D3 Año]\nRETURN CONCATENATEX(FILTER(ALL('Cat A-G'[categoria]), VAR k = 'Cat A-G'[categoria] RETURN "
+                + RES("n", Q("3.5"), "a", "k") + " + 0 {op} 0), 'Cat A-G'[categoria], \"{sep}\", 'Cat A-G'[categoria], ASC)")
+    medida(F, "D3 Categorías sin dato", "", sin_dato.format(op="=", sep=" y "))
+    medida(F, "D3 Categorías con dato", "", sin_dato.format(op=">", sep=", "))
+    a3 = extremos(RES("A", Q("3.5"), "a", "k"))
+    medida(F, "D3 Subtítulo", "", f"""{CAT}
+VAR a = [D3 Año]
+{a3}
+RETURN IF(c = "TOTAL", "La cobranza corriente mediana es " & FORMAT([D3 A], "0.0%") & " en " & a & ": de " & FORMAT(vmx, "0.0%") & " en " & cmx & " a " & FORMAT(vmn, "0.0%") & " en " & cmn & ".",
+    IF([D3 n] + 0 = 0, "La categoría " & c & " no reporta emisión predial en " & a & ".",
+       "Categoría " & c & ": cobranza corriente mediana " & FORMAT([D3 A], "0.0%") & " en " & a & " (meta " & FORMAT([D3 C], "0.0%") & ")."))""")
+    medida(F, "D3 Meta", "", "\"Dashboard 3 · Táctico · indicador 3.5 · SISMEPRE \" & [D3 Año] & \" · categorías \" & [D3 Categorías con dato]")
+    medida(F, "D3 Nota filtro", "", """
+VAR s = [D3 Categorías sin dato]
+RETURN IF(s = "", "Todas las categorías tienen dato en " & [D3 Año], s & " sin predial " & [D3 Año] & " (n = 0)")""")
+
+    # ---------------- D4
+    F = "D4 Capacidad"
+    def pr(practica, campo="pct_si"):
+        return (f"{CAT}\nRETURN CALCULATE(MAX(mart_practicas_capacidad[{campo}]), mart_practicas_capacidad[tipo_muni] = \"Todos\", "
+                f"mart_practicas_capacidad[fuente] = \"RENAMU\", mart_practicas_capacidad[practica] = \"{practica}\", "
+                f"mart_practicas_capacidad[categoria] = c)")
+    for p in ("usa_srtm", "tiene_sist_renta", "personal_exclusivo", "area_coactiva", "pago_linea"):
+        medida(F, f"D4 % {p}", PCT, pr(p))
+    medida(F, "D4 n RENAMU", NUM, pr("usa_srtm", "n"))
+    medida(F, "D4 Txt n RENAMU", "", "\"De \" & FORMAT([D4 n RENAMU], \"#,0\") & \" municipalidades\"")
+    medida(F, "D4 Práctica % Sí", PCT, "[D4 Práctica pct_si]")
+    ex = extremos(RES("A", Q("3.9a"), "a", "k"))
+    medida(F, "D4 Subtítulo", "", f"""{CAT}
+VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.9")
+{ex}
+VAR bajas = CONCATENATEX(FILTER(t, [v] = vmn), 'Cat A-G'[categoria], ", ", 'Cat A-G'[categoria], ASC)
+RETURN IF(c = "TOTAL", "Pocas", "Categoría " & c & ": pocas") & " usan el SRTM (" & FORMAT([D4 % usa_srtm], "0.0%") & ") o el pago en línea ("
+    & FORMAT([D4 % pago_linea], "0.0%") & ")" & IF(c = "TOTAL", "; la brecha está en " & bajas & ".", ".")""")
+    medida(F, "D4 Meta", "", "\"Dashboard 4 · Táctico · indicador 3.9 · RENAMU 2022 y cuestionario SISMEPRE \" & [D4 Año]")
+    medida(F, "D4 Nota filtro", "", "\"Subíndice SISMEPRE solo A–E (n = \" & FORMAT(CALCULATE([D4 3.9b n], REMOVEFILTERS('Sel Categoría')), \"#,0\") & \")\"")
+    medida(F, "D4 Txt SISMEPRE nota", "", f"""{CAT}
+RETURN FORMAT([D4 3.9b n] + 0, "#,0") & " entidades" & IF(c = "TOTAL", ", categorías A a E.", " de la categoría " & c & ".")""")
+
+    # ---------------- D5
+    F = "D5 Capacidad y cobranza"
+    medida(F, "D5 Txt rho kpi", "", "FORMAT([D5 rho con cuestionario], \"0.00\") & \" con cuestionario (n = \" & FORMAT([D5 n con cuestionario], \"#,0\") & \")\"")
+    for nv in ("bajo", "alto"):
+        medida(F, f"D5 Txt mediana {nv}", "", f"\"Mediana · n = \" & FORMAT([D5 n {nv}] + 0, \"#,0\")")
+    kc = """VAR g = [D5 Grupo]
+VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+VAR a = [D5 Año]"""
+    for ind in ("3.6", "3.7"):
+        for campo, fmt in (("A", PCT if ind == "3.6" else NUM), ("n", NUM), ("agregado", PCT if ind == "3.6" else NUM)):
+            medida(F, f"D5 {ind} {campo}", fmt, f"{kc}\nRETURN {RES(campo, Q(ind), 'a', 'c')}")
+    medida(F, "D5 3.7 miles", "#,0", "DIVIDE([D5 3.7 A], 1000)")
+    medida(F, "D5 3.7 txt", "", "IF(ISBLANK([D5 3.7 A]), \"sin dato\", \"S/ \" & FORMAT([D5 3.7 A], \"#,0\"))")
+    medida(F, "D5 Txt 3.6 kpi", "", "\"Agregado \" & FORMAT([D5 3.6 agregado], \"0.0%\") & \" · n = \" & FORMAT([D5 3.6 n] + 0, \"#,0\")")
+    medida(F, "D5 Txt 3.7 kpi", "", "\"Mediana · n = \" & FORMAT([D5 3.7 n] + 0, \"#,0\")")
+    medida(F, "D5 Subtítulo", "", """
+VAR r = [D5 rho A-E]
+RETURN "Cobranza mediana: " & FORMAT([D5 Mediana bajo], "0.0%") & " con índice bajo y " & FORMAT([D5 Mediana alto], "0.0%")
+    & " con alto; asociación " & IF(ABS(r) < 0.3, "débil", IF(ABS(r) < 0.6, "moderada", "fuerte")) & " (ρ = " & FORMAT(r, "0.00") & ").\"""")
+    medida(F, "D5 Meta", "", "\"Dashboard 5 · Analítico · indicadores 3.6, 3.7 y 3.8 · SISMEPRE \" & [D5 Año] & \", SIAF \" & [D5 Año] & \" y RENAMU\"")
+    medida(F, "D5 Nota filtro", "", "\"Categorías A a E (\" & [D5 Año] & \") · sin selección = A–E juntas\"")
+    medida(F, "D5 Txt terciles", "", """
+VAR lo = CALCULATE([D5 Índice máx tercil], Tercil[nivel] = "bajo")
+VAR hi = CALCULATE([D5 Índice mín tercil], Tercil[nivel] = "alto")
+RETURN "Terciles del índice 3.9: bajo ≤ " & FORMAT(lo, "0.00") & "; alto ≥ " & FORMAT(hi, "0.00") & ".\"""")
+    ex = "VAR a = [D5 Año]\n" + extremos(RES("A", Q("3.6"), "a", "k"), tabla="FILTER(ALL('Cat A-G'[categoria]), 'Cat A-G'[categoria] IN {\"A\", \"B\", \"C\", \"D\", \"E\"})")
+    medida(F, "D5 Txt 3.6 nota", "", f"""{ex}
+RETURN "Mayor: " & cmx & " " & FORMAT(vmx, "0.0%") & "; menor: " & cmn & " " & FORMAT(vmn, "0.0%") & ".\"""")
 
 
 def escribir_modelo():
-    for f in (medidas_d1, medidas_d2, medidas_d3, medidas_d4, medidas_d5, medidas_d6):
+    for f in (medidas_d1, medidas_d2, medidas_d3, medidas_d4, medidas_d5, medidas_d6, medidas_ppt):
         f()
     shutil.rmtree(MODELO, ignore_errors=True)
     tablas_dir = os.path.join(MODELO, "definition", "tables")

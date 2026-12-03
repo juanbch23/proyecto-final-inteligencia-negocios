@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "c46ba9960000e0dd2798",
   "position": {
-    "x": 275.5,
-    "y": 149.3,
-    "z": 2500,
-    "width": 228.8,
-    "height": 22.7,
-    "tabOrder": 2500
+    "x": 279.5,
+    "y": 128.0,
+    "z": 2400,
+    "width": 223.5,
+    "height": 24.0,
+    "tabOrder": 2400
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "TERCIL MEDIO",
+                    "value": "Cobranza con índice bajo",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

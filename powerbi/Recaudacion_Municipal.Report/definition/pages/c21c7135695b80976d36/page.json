@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "c21c7135695b80976d36",
   "displayName": "5 · Capacidad vs cobranza",
-  "displayOption": "FitToWidth",
-  "height": 940.0,
+  "displayOption": "FitToPage",
+  "height": 720.0,
   "width": 1280.0,
   "objects": {
     "background": [

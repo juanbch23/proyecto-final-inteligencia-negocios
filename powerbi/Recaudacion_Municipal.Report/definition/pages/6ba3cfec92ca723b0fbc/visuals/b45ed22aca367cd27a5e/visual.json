@@ -3,11 +3,11 @@
   "name": "b45ed22aca367cd27a5e",
   "position": {
     "x": 20.0,
-    "y": 1315.3,
-    "z": 6200,
+    "y": 694.7,
+    "z": 7200,
     "width": 1240.0,
-    "height": 24.0,
-    "tabOrder": 6200
+    "height": 22.7,
+    "tabOrder": 7200
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: Auditoría del pipeline (data/audit: dq_checks, ingesta_ejecuciones, ingesta_carga) y capa gold.",
+                    "value": "Fuente: auditoría del pipeline (data/audit: dq_checks, ingesta) y capa gold; SIAF, SISMEPRE, RENAMU 2022 y CSV de categorías.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

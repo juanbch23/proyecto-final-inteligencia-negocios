@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "76790849f955fd61f58a",
   "displayName": "1 · Presupuesto vs recaudación",
-  "displayOption": "FitToWidth",
-  "height": 940.0,
+  "displayOption": "FitToPage",
+  "height": 720.0,
   "width": 1280.0,
   "objects": {
     "background": [

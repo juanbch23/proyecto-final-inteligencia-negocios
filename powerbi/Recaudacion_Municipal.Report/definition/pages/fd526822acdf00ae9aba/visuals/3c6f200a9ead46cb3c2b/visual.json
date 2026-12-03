@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "3c6f200a9ead46cb3c2b",
   "position": {
-    "x": 652.0,
-    "y": 299.3,
-    "z": 4900,
-    "width": 602.7,
-    "height": 220.0,
-    "tabOrder": 4900
+    "x": 442.7,
+    "y": 268.0,
+    "z": 4600,
+    "width": 394.7,
+    "height": 274.7,
+    "tabOrder": 4600
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "columnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -42,12 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D3 A"
+                  "Property": "D3 pct_verde"
                 }
               },
-              "queryRef": "_Medidas.D3 A",
-              "nativeQueryRef": "Mediana (A)",
-              "displayName": "Mediana (A)"
+              "queryRef": "_Medidas.D3 pct_verde",
+              "nativeQueryRef": "Verde",
+              "displayName": "Verde"
             },
             {
               "field": {
@@ -57,12 +57,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D3 C"
+                  "Property": "D3 pct_ambar"
                 }
               },
-              "queryRef": "_Medidas.D3 C",
-              "nativeQueryRef": "Meta (C)",
-              "displayName": "Meta (C)"
+              "queryRef": "_Medidas.D3 pct_ambar",
+              "nativeQueryRef": "Ámbar",
+              "displayName": "Ámbar"
             },
             {
               "field": {
@@ -72,12 +72,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "D3 P"
+                  "Property": "D3 pct_rojo"
                 }
               },
-              "queryRef": "_Medidas.D3 P",
-              "nativeQueryRef": "Potencial (P)",
-              "displayName": "Potencial (P)"
+              "queryRef": "_Medidas.D3 pct_rojo",
+              "nativeQueryRef": "Rojo",
+              "displayName": "Rojo"
             }
           ]
         }
@@ -238,7 +238,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#4A5568'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -303,7 +303,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#002147'"
+                      "Value": "'#3DA35D'"
                     }
                   }
                 }
@@ -311,7 +311,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D3 A"
+            "metadata": "_Medidas.D3 pct_verde"
           }
         },
         {
@@ -321,7 +321,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#B83227'"
+                      "Value": "'#E3B341'"
                     }
                   }
                 }
@@ -329,7 +329,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D3 C"
+            "metadata": "_Medidas.D3 pct_ambar"
           }
         },
         {
@@ -339,7 +339,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#38A169'"
+                      "Value": "'#C94A4A'"
                     }
                   }
                 }
@@ -347,7 +347,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.D3 P"
+            "metadata": "_Medidas.D3 pct_rojo"
           }
         }
       ]

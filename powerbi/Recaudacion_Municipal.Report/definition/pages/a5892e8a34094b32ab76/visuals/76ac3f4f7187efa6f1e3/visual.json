@@ -3,11 +3,11 @@
   "name": "76ac3f4f7187efa6f1e3",
   "position": {
     "x": 20.0,
-    "y": 902.0,
-    "z": 5900,
+    "y": 694.7,
+    "z": 7200,
     "width": 1240.0,
-    "height": 24.0,
-    "tabOrder": 5900
+    "height": 22.7,
+    "tabOrder": 7200
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: RENAMU 2022 (INEI), módulo de finanzas, ejercicio 2021; categorías A–G (SISMEPRE + CSV).",
+                    "value": "Fuente: RENAMU 2022 (INEI), módulo de finanzas: ingresos C96 y gastos C97 del ejercicio 2021; municipalidades con categoría A–G. Soles corrientes.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

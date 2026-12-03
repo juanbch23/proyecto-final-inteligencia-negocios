@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "1fd0aa9f8ea6eace1ff5",
   "position": {
-    "x": 25.3,
-    "y": 109.3,
-    "z": 1800,
-    "width": 291.3,
-    "height": 22.7,
-    "tabOrder": 1800
+    "x": 29.3,
+    "y": 128.0,
+    "z": 1900,
+    "width": 223.5,
+    "height": 24.0,
+    "tabOrder": 1900
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "CON CATEGORÍA A–G",
+                    "value": "Con categoría A–G",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "8pt",
-                      "color": "#718096",
-                      "fontWeight": "bold"
+                      "fontSize": "11pt",
+                      "color": "#2D3748"
                     }
                   }
                 ]

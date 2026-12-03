@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "fb8c7b03a6d740f998d5",
   "position": {
-    "x": 26.7,
-    "y": 275.3,
-    "z": 4400,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 4400
+    "x": 29.3,
+    "y": 240.0,
+    "z": 4000,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Distribución de la cobranza por categoría (p25, mediana y p75)",
+                    "value": "Cobranza corriente por categoría (%)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

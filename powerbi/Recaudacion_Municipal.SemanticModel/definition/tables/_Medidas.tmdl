@@ -518,7 +518,8 @@ table _Medidas
 		lineageTag: 3d244424-50a1-58a6-a24b-d99d77da0e38
 
 	measure 'D3 Año' =
-			VAR def = MAXX(FILTER(ALL('Sel Año D3'), NOT 'Sel Año D3'[es_parcial]), 'Sel Año D3'[anio])
+			VAR def = IF(COUNTROWS(FILTER(ALL('Sel Año D3'), 'Sel Año D3'[anio] = 2021)) > 0, 2021,
+			    MAXX(FILTER(ALL('Sel Año D3'), NOT 'Sel Año D3'[es_parcial]), 'Sel Año D3'[anio]))
 			VAR s = SELECTEDVALUE('Sel Año D3'[anio])
 			RETURN IF(ISBLANK(s), def, s)
 		formatString: 0
@@ -1161,6 +1162,135 @@ table _Medidas
 		displayFolder: D6 Calidad
 		lineageTag: 864130da-8e1f-548d-ba6e-69ca325a8caa
 
+	measure 'D6 % a 5%' =
+			DIVIDE(COUNTROWS(FILTER(consistencia_predial, ABS(consistencia_predial[ratio] - 1) <= 0.05)), COUNTROWS(consistencia_predial))
+		formatString: 0.0%
+		displayFolder: D6 Calidad
+		lineageTag: b06c1e69-152b-5e91-a9d8-1d700246f955
+
+	measure 'D6 % a 5% (años completos)' =
+			IF(LOOKUPVALUE(dim_anio[es_parcial], dim_anio[anio], SELECTEDVALUE(consistencia_predial[anio])), BLANK(), [D6 % a 5%])
+		formatString: 0.0%
+		displayFolder: D6 Calidad
+		lineageTag: 6b7d8590-4a33-59f4-ad24-38c76a9c3acc
+
+	measure 'D6 Categoría' =
+			SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL")
+		displayFolder: D6 Calidad
+		lineageTag: 4bd6c102-0781-5782-8930-d12004e4c5ef
+
+	measure 'D6 Cruce n' =
+			CALCULATE(COUNTROWS(consistencia_predial), consistencia_predial[anio] = 2021, FILTER(ALL(consistencia_predial[categoria]), [D6 Categoría] = "TOTAL" || consistencia_predial[categoria] = [D6 Categoría])) + 0
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: f316a4f9-fbb5-5f3a-afd5-0df6517ae237
+
+	measure 'D6 Cruce % a 5%' =
+			CALCULATE([D6 % a 5%], consistencia_predial[anio] = 2021, FILTER(ALL(consistencia_predial[categoria]), [D6 Categoría] = "TOTAL" || consistencia_predial[categoria] = [D6 Categoría]))
+		formatString: 0.0%
+		displayFolder: D6 Calidad
+		lineageTag: 02e840f9-7410-5969-bd50-91511be622df
+
+	measure 'D6 Cruce mediana' =
+			CALCULATE([D6 Mediana SIAF/SISMEPRE], consistencia_predial[anio] = 2021, FILTER(ALL(consistencia_predial[categoria]), [D6 Categoría] = "TOTAL" || consistencia_predial[categoria] = [D6 Categoría]))
+		formatString: 0.00
+		displayFolder: D6 Calidad
+		lineageTag: 2f805dda-1cde-5798-9da4-fb156d6e65a9
+
+	measure 'D6 Txt cruce valor' =
+			IF([D6 Cruce n] = 0, "sin dato", FORMAT([D6 Cruce % a 5%], "0.0%"))
+		displayFolder: D6 Calidad
+		lineageTag: 5c536c97-2079-5038-89b5-14dabe078605
+
+	measure 'D6 Txt cruce detalle' =
+			"n = " & FORMAT([D6 Cruce n], "#,0") & IF([D6 Cruce n] = 0, " con predial en ambas", " · mediana " & FORMAT([D6 Cruce mediana], "0.00"))
+		displayFolder: D6 Calidad
+		lineageTag: 03c286e1-8425-526b-aff3-9b1e45cd8423
+
+	measure 'D6 Municipalidades por origen' =
+			CALCULATE(COUNTROWS(dim_municipalidad), dim_municipalidad[en_renamu] = TRUE(), FILTER(ALL(dim_municipalidad[categoria]), [D6 Categoría] = "TOTAL" || dim_municipalidad[categoria] = [D6 Categoría])) + 0
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: e24e3e9b-5097-5bb5-979b-b442b6f77858
+
+	measure 'D6 Municipalidades elegida' =
+			IF([D6 Categoría] = "TOTAL" || SELECTEDVALUE(dim_categoria[categoria]) = [D6 Categoría], [D6 Municipalidades RENAMU])
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: 092a7b32-06a1-57b3-b7b5-528f64b8bf8b
+
+	measure 'D6 Municipalidades otras' =
+			IF([D6 Categoría] = "TOTAL" || SELECTEDVALUE(dim_categoria[categoria]) = [D6 Categoría], BLANK(), [D6 Municipalidades RENAMU])
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: 6eff5c18-70c6-5801-b86a-721d57cd625f
+
+	measure 'D6 Rutas coinciden' =
+			CALCULATE(MAX(dq_checks[observado]), dq_checks[es_ultimo] = TRUE(), dq_checks[control] = "csv_vs_sismepre_misma_categoria")
+		formatString: 0.0%
+		displayFolder: D6 Calidad
+		lineageTag: 39202385-b414-5c8e-9011-48fbed6976c3
+
+	measure 'D6 SISMEPRE filas en cero' =
+			CALCULATE(MAX(dq_checks[observado]), dq_checks[es_ultimo] = TRUE(), dq_checks[control] = "pct_filas_todo_cero")
+		formatString: 0.0%
+		displayFolder: D6 Calidad
+		lineageTag: 4a5e278b-17be-52c0-aaa2-75e743c2a65e
+
+	measure 'D6 RENAMU celdas en blanco' =
+			CALCULATE(MAX(dq_checks[observado]), dq_checks[es_ultimo] = TRUE(), dq_checks[control] = "pct_celdas_en_blanco")
+		formatString: 0.0%
+		displayFolder: D6 Calidad
+		lineageTag: 244c66ca-08a6-5109-9fc4-603f1e741628
+
+	measure 'D6 Rutas iguales' =
+			VAR d = CALCULATE(MAX(dq_checks[detalle]), dq_checks[es_ultimo] = TRUE(), dq_checks[control] = "csv_vs_sismepre_misma_categoria")
+			VAR p = SEARCH(" de ", d, 1, 0)
+			RETURN IF(p > 0, VALUE(TRIM(LEFT(d, p - 1))))
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: 9c163e58-1b66-53c3-a54c-397144b281de
+
+	measure 'D6 Rutas comparadas' =
+			VAR d = CALCULATE(MAX(dq_checks[detalle]), dq_checks[es_ultimo] = TRUE(), dq_checks[control] = "csv_vs_sismepre_misma_categoria")
+			VAR p = SEARCH(" de ", d, 1, 0)
+			VAR r = MID(d, p + 4, 50)
+			VAR e = SEARCH(" ", r, 1, 0)
+			RETURN IF(p > 0 && e > 0, VALUE(LEFT(r, e - 1)))
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: c66b4b48-ed20-5969-8848-1e40b27d58bc
+
+	measure 'D6 Txt rutas' =
+			FORMAT([D6 Rutas iguales], "#,0") & " de " & FORMAT([D6 Rutas comparadas], "#,0") & " comparadas"
+		displayFolder: D6 Calidad
+		lineageTag: 6cf03e35-b612-51f6-a131-2d472aa4e4c8
+
+	measure 'D6 Controles total' =
+			CALCULATE(COUNTROWS(dq_checks), dq_checks[es_ultimo] = TRUE(), REMOVEFILTERS(dq_checks[fuente], dq_checks[estado]))
+		formatString: #,0
+		displayFolder: D6 Calidad
+		lineageTag: 366378ec-b981-58cf-98e6-dfdcf4b823ba
+
+	measure 'D6 Txt controles' =
+			FORMAT([D6 Controles total], "#,0") & " controles; " & FORMAT([D6 Hallazgos], "#,0") & " en ALERTA o ERROR (INFO = informativo)."
+		displayFolder: D6 Calidad
+		lineageTag: 6970efb4-f18c-5c7f-836d-1be2f966bf59
+
+	measure 'D6 Contexto' =
+			VAR f = CALCULATE([D6 Cruce n], 'Sel Categoría'[categoria] = "F", REMOVEFILTERS('Sel Categoría'))
+			VAR g = CALCULATE([D6 Cruce n], 'Sel Categoría'[categoria] = "G", REMOVEFILTERS('Sel Categoría'))
+			RETURN "Cruce por ubigeo: " & FORMAT([D6 RENAMU en SIAF], "#,0") & " de " & FORMAT([D6 RENAMU total], "#,0")
+			    & "; " & FORMAT([D6 RENAMU total] - [D6 RENAMU con categoría], "#,0")
+			    & " sin categoría; F y G sin predial comparable en 2021 (" & FORMAT(f, "#,0") & " y " & FORMAT(g, "#,0") & ")."
+		displayFolder: D6 Calidad
+		lineageTag: 07dd1f26-ece8-542b-92f8-976a87c1f589
+
+	measure 'D6 Txt C' =
+			"C tiene solo " & FORMAT(CALCULATE(COUNTROWS(dim_municipalidad), dim_municipalidad[en_renamu] = TRUE(), dim_municipalidad[categoria] = "C"), "#,0") & ": se usan medianas y se declara el n."
+		displayFolder: D6 Calidad
+		lineageTag: 76d763f4-8841-5dd4-a9cd-cd85b25e942a
+
 	measure 'D6 Hallazgos' =
 			COUNTROWS(hallazgos) + 0
 		formatString: #,0
@@ -1189,7 +1319,7 @@ table _Medidas
 		lineageTag: c50d7af3-4b09-59ce-87a4-4cf93c076192
 
 	measure 'D6 Txt categoría' =
-			FORMAT([D6 RENAMU con categoría], "#,0") & " de " & FORMAT([D6 RENAMU total], "#,0") & " municipalidades RENAMU"
+			FORMAT([D6 RENAMU con categoría], "#,0") & " de " & FORMAT([D6 RENAMU total], "#,0") & " · " & FORMAT([D6 RENAMU total] - [D6 RENAMU con categoría], "#,0") & " sin categoría"
 		displayFolder: D6 Calidad
 		lineageTag: 0eb346f8-e6cc-59d3-8141-d643b5396e0d
 
@@ -1210,9 +1340,763 @@ table _Medidas
 
 	measure 'D6 Txt parciales' =
 			VAR p = CONCATENATEX(FILTER(dim_anio, dim_anio[es_parcial] && CONTAINS(consistencia_predial, consistencia_predial[anio], dim_anio[anio])), dim_anio[anio], ", ")
-			RETURN "≈ 1 = las dos fuentes dicen lo mismo. Barra = % de entidades a ±10 %." & IF(p = "", "", " Sin " & p & " (año parcial: las fuentes tienen distintos meses cargados).")
+			RETURN "≈ 1 = las dos fuentes dicen lo mismo. Barra = % de entidades a ±5 %." & IF(p = "", "", " Sin " & p & " (año parcial: las fuentes tienen distintos meses cargados).")
 		displayFolder: D6 Calidad
 		lineageTag: 89602771-cabe-567c-9e68-bca31a7def69
+
+	measure 'Color fijo azul' =
+			"#2E6DB4"
+		displayFolder: Diseño
+		lineageTag: 687bf0b4-67ae-5d32-aede-7aaec47093a6
+
+	measure 'Color fijo teal' =
+			"#1E8C7E"
+		displayFolder: Diseño
+		lineageTag: 0069e7ee-62bb-5797-810e-3c0d72f457da
+
+	measure 'Color fijo naranja' =
+			"#DD8A2E"
+		displayFolder: Diseño
+		lineageTag: 4b5c116d-b467-5898-a08c-b40707ab853d
+
+	measure 'Color azul' =
+			VAR sel = COALESCE(SELECTEDVALUE('Sel Categoría'[categoria]), SELECTEDVALUE('Sel Categoría D1'[categoria]),
+			    IF(SELECTEDVALUE('Sel Grupo D5'[grupo]) <> "A-E", SELECTEDVALUE('Sel Grupo D5'[grupo])))
+			VAR x = COALESCE(SELECTEDVALUE('Cat A-G'[categoria]), SELECTEDVALUE(dim_categoria[categoria]))
+			RETURN IF(ISBLANK(sel) || sel = "TOTAL" || x = sel, "#2E6DB4", "#CBD5E0")
+		displayFolder: Diseño
+		lineageTag: 1137b145-ba04-5e9c-878e-416d5394551b
+
+	measure 'Color teal' =
+			VAR sel = COALESCE(SELECTEDVALUE('Sel Categoría'[categoria]), SELECTEDVALUE('Sel Categoría D1'[categoria]),
+			    IF(SELECTEDVALUE('Sel Grupo D5'[grupo]) <> "A-E", SELECTEDVALUE('Sel Grupo D5'[grupo])))
+			VAR x = COALESCE(SELECTEDVALUE('Cat A-G'[categoria]), SELECTEDVALUE(dim_categoria[categoria]))
+			RETURN IF(ISBLANK(sel) || sel = "TOTAL" || x = sel, "#1E8C7E", "#CBD5E0")
+		displayFolder: Diseño
+		lineageTag: 188d9fac-e50a-577c-9358-cf48f4ccd96e
+
+	measure 'Color naranja' =
+			VAR sel = COALESCE(SELECTEDVALUE('Sel Categoría'[categoria]), SELECTEDVALUE('Sel Categoría D1'[categoria]),
+			    IF(SELECTEDVALUE('Sel Grupo D5'[grupo]) <> "A-E", SELECTEDVALUE('Sel Grupo D5'[grupo])))
+			VAR x = COALESCE(SELECTEDVALUE('Cat A-G'[categoria]), SELECTEDVALUE(dim_categoria[categoria]))
+			RETURN IF(ISBLANK(sel) || sel = "TOTAL" || x = sel, "#DD8A2E", "#CBD5E0")
+		displayFolder: Diseño
+		lineageTag: f6a16c45-5712-57b0-87d3-d61b641adb99
+
+	measure 'D1 Lbl ejecución' =
+			"Ejecución " & [D1 Año]
+		displayFolder: D1 SIAF
+		lineageTag: 9b185921-93d8-5b8f-b661-50af7771e701
+
+	measure 'D1 Lbl recaudado' =
+			"Recaudado " & [D1 Año]
+		displayFolder: D1 SIAF
+		lineageTag: fd9dbde8-f821-53ef-a1a2-58c0ef9ea5d2
+
+	measure 'D1 Lbl PIM' =
+			"PIM " & [D1 Año]
+		displayFolder: D1 SIAF
+		lineageTag: 573b3f37-b646-5662-977e-30bffe022697
+
+	measure 'D1 Lbl PIA' =
+			"PIA " & [D1 Año]
+		displayFolder: D1 SIAF
+		lineageTag: 058d3670-b0e8-5ecb-8741-72af7537766f
+
+	measure 'D1 Lbl diferencia' =
+			"Recaudado − PIM " & [D1 Año]
+		displayFolder: D1 SIAF
+		lineageTag: 2bd50a76-5b51-5646-b034-9013ded4e590
+
+	measure 'D1 Recaudado txt' =
+			IF(ISBLANK([D1 Recaudado]), "–", "S/ " & FORMAT([D1 Recaudado] / 1000000, "#,0") & " M")
+		displayFolder: D1 SIAF
+		lineageTag: ab59f385-f9c4-5ea9-9777-174d903552b1
+
+	measure 'D1 PIM txt' =
+			IF(ISBLANK([D1 PIM]), "–", "S/ " & FORMAT([D1 PIM] / 1000000, "#,0") & " M")
+		displayFolder: D1 SIAF
+		lineageTag: 77e05ada-06da-5d35-8212-7bb97ea4a5f2
+
+	measure 'D1 PIA txt' =
+			IF(ISBLANK([D1 PIA]), "–", "S/ " & FORMAT([D1 PIA] / 1000000, "#,0") & " M")
+		displayFolder: D1 SIAF
+		lineageTag: 777174d0-7635-5f60-a49e-212c78868db1
+
+	measure 'D1 Ejecución 2022' =
+			CALCULATE([D1 Ejecución serie], dim_anio[anio] = 2022)
+		formatString: 0.0%
+		displayFolder: D1 SIAF
+		lineageTag: 3eab21d9-bfda-5b3f-a134-6ad7ca1e6e09
+
+	measure 'D1 Txt ejecución 2022' =
+			"Meta 100 % del PIM · 2022: " & FORMAT([D1 Ejecución 2022], "0.0%")
+		displayFolder: D1 SIAF
+		lineageTag: 8fa62408-376a-52b8-b725-a6efa750cb9e
+
+	measure 'D1 Primer año' =
+			MINX(ALL(dim_anio), dim_anio[anio])
+		formatString: 0
+		displayFolder: D1 SIAF
+		lineageTag: 66a1a592-b637-5329-bcdc-9fa6db2172ed
+
+	measure 'D1 Txt recaudado inicio' =
+			VAR a0 = [D1 Primer año]
+			RETURN a0 & ": S/ " & FORMAT(CALCULATE([D1 Recaudado serie], dim_anio[anio] = a0) / 1000000, "#,0") & " M"
+		displayFolder: D1 SIAF
+		lineageTag: 258cd3f2-fc5f-5fa6-a9d2-851dc21ed1bc
+
+	measure 'D1 Txt PIM 2022' =
+			"2022: S/ " & FORMAT(CALCULATE([D1 PIM serie], dim_anio[anio] = 2022) / 1000000, "#,0") & " M"
+		displayFolder: D1 SIAF
+		lineageTag: 832668a2-0afa-58e5-831e-640e068df117
+
+	measure 'D1 Txt PIA 2022' =
+			"2022: S/ " & FORMAT(CALCULATE([D1 PIA serie], dim_anio[anio] = 2022) / 1000000, "#,0") & " M"
+		displayFolder: D1 SIAF
+		lineageTag: 4aff50b6-63e7-57dc-90ae-8eb5069b8094
+
+	measure 'D1 Diferencia (millones)' =
+			DIVIDE([D1 Recaudado] - [D1 PIM], 1000000)
+		formatString: #,0
+		displayFolder: D1 SIAF
+		lineageTag: 0cfcc028-096a-5473-a78a-427ff5b13e64
+
+	measure 'D1 Diferencia txt' =
+			VAR d = [D1 Diferencia (millones)]
+			RETURN IF(ISBLANK(d), "–", IF(d >= 0, "+", "−") & "S/ " & FORMAT(ABS(d), "#,0") & " M")
+		displayFolder: D1 SIAF
+		lineageTag: 772efdb3-5355-5c61-a04c-a2b814ecfcff
+
+	measure 'D1 Desde supera' =
+			VAR a = [D1 Año]
+			VAR ultimo_bajo = MAXX(FILTER(ALL(dim_anio[anio]), dim_anio[anio] <= a && [D1 Recaudado serie] < [D1 PIM serie]), dim_anio[anio])
+			RETURN IF(ultimo_bajo = a, BLANK(), IF(ISBLANK(ultimo_bajo), [D1 Primer año], ultimo_bajo + 1))
+		formatString: 0
+		displayFolder: D1 SIAF
+		lineageTag: bf79370a-5cba-5d75-ae10-a39a26edf470
+
+	measure 'D1 Txt diferencia' =
+			VAR s = [D1 Desde supera]
+			RETURN "Meta 0 · " & IF(ISBLANK(s), "por debajo del PIM", "supera al PIM desde " & s)
+		displayFolder: D1 SIAF
+		lineageTag: e8f53bee-6a7f-5654-9fd6-ebf7f9d11ab5
+
+	measure 'D1 PIA mil M serie' =
+			DIVIDE([D1 PIA serie], 1000000000)
+		formatString: #,0.0
+		displayFolder: D1 SIAF
+		lineageTag: 9c0ee910-24a0-5c51-a9bd-6eee463e7b29
+
+	measure 'D1 PIM mil M serie' =
+			DIVIDE([D1 PIM serie], 1000000000)
+		formatString: #,0.0
+		displayFolder: D1 SIAF
+		lineageTag: d87cb932-e729-5a6a-8f3d-ffd080914618
+
+	measure 'D1 Recaudado mil M serie' =
+			DIVIDE([D1 Recaudado serie], 1000000000)
+		formatString: #,0.0
+		displayFolder: D1 SIAF
+		lineageTag: 2a66ced1-2207-55bb-80f6-576beae57d8d
+
+	measure 'D1 PIM/PIA serie' =
+			VAR c = SELECTEDVALUE('Sel Categoría D1'[categoria])
+			RETURN CALCULATE(DIVIDE(SUM(fact_siaf_muni_anio[pim]), SUM(fact_siaf_muni_anio[pia])), fact_siaf_muni_anio[pia] > 0,
+			    FILTER(ALL(fact_siaf_muni_anio[categoria]), ISBLANK(c) || fact_siaf_muni_anio[categoria] = c))
+		formatString: 0.0
+		displayFolder: D1 SIAF
+		lineageTag: 39bb8349-d1f0-504b-8ec1-c38f85a8870a
+
+	measure 'D1 Subtítulo' =
+			VAR a = [D1 Año]
+			VAR c = SELECTEDVALUE('Sel Categoría D1'[categoria])
+			VAR s = [D1 Desde supera]
+			RETURN IF(ISBLANK(c), "La ejecución es ", "Categoría " & c & ": la ejecución es ") & FORMAT([D1 Ejecución], "0.0%") & " en " & a
+			    & IF(a <> 2022, " (2022: " & FORMAT([D1 Ejecución 2022], "0.0%") & ")", "")
+			    & IF(ISBLANK(s), "; el recaudado no alcanza al PIM.", "; el recaudado supera al PIM desde " & s & ".")
+		displayFolder: D1 SIAF
+		lineageTag: 99235257-7e98-5b24-a613-06123ce49d06
+
+	measure 'D1 Meta' =
+			VAR u = MAXX(FILTER(ALL(dim_anio), NOT dim_anio[es_parcial]), dim_anio[anio])
+			RETURN "Dashboard 1 · Estratégico · indicador 3.1 · SIAF " & [D1 Primer año] & "–" & u
+		displayFolder: D1 SIAF
+		lineageTag: 711f78ac-0e5f-5115-80d9-d80843d4d069
+
+	measure 'D1 Nota filtro' =
+			VAR c = SELECTEDVALUE('Sel Categoría D1'[categoria])
+			RETURN IF(ISBLANK(c), "Sin selección = todas las categorías", "Categoría " & c & " (clic de nuevo para quitar)")
+		displayFolder: D1 SIAF
+		lineageTag: e6c44d23-e57b-5bcd-82c1-79485da2a7e4
+
+	measure 'D1 Txt quiebre' =
+			VAR s = [D1 Desde supera]
+			RETURN IF(ISBLANK(s), "El recaudado no alcanza al PIM en el año elegido.", "Desde " & s & " el recaudado supera al PIM (meta 100 %).")
+		displayFolder: D1 SIAF
+		lineageTag: ac713e28-7e68-5b29-b5b9-4ef0d789561c
+
+	measure 'D1 Txt PIM/PIA' =
+			VAR t = ADDCOLUMNS(FILTER(ALL(dim_anio), NOT dim_anio[es_parcial]), "r", [D1 PIM/PIA serie])
+			VAR mx = TOPN(1, t, [r], DESC)
+			RETURN "Máximo de " & FORMAT(MAXX(mx, [r]), "0.0") & " en " & MAXX(mx, dim_anio[anio]) & "; solo entidades con PIA > 0."
+		displayFolder: D1 SIAF
+		lineageTag: 81376731-a6d3-52de-9ad9-0ddf5955b7a0
+
+	measure 'D2 3.2 agregado' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.2", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D2 RENAMU
+		lineageTag: f7da0f28-05af-508a-a9c6-b43ee140e52b
+
+	measure 'D2 3.2b agregado' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.2b", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D2 RENAMU
+		lineageTag: 3c3c244f-3944-5138-ae9c-17ad7ab4b0de
+
+	measure 'D2 3.3 agregado' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.3", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D2 RENAMU
+		lineageTag: cbd069ed-37a6-5aec-bbce-869da9302ee1
+
+	measure 'D2 3.3b agregado' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.3b", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D2 RENAMU
+		lineageTag: fa53de6d-d18e-5b59-8fd6-665e7179a673
+
+	measure 'D2 3.4 agregado' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.4", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D2 RENAMU
+		lineageTag: b67e9d57-93ea-5678-b27c-5cb06e2ce7c6
+
+	measure 'D2 Txt kpi 3.2' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.2", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN IF(c = "TOTAL", "Mediana: " & cmx & " " & FORMAT(vmx, "0.0%") & " · " & cmn & " " & FORMAT(vmn, "0.0%"), "Agregado · mediana " & FORMAT([D2 3.2 A], "0.0%"))
+		displayFolder: D2 RENAMU
+		lineageTag: 7ae57ffe-e4fe-56b6-8571-37a05f0c1e03
+
+	measure 'D2 Txt kpi 3.2b' =
+			"Agregado · mediana " & FORMAT([D2 3.2b A], "0.0%") & " · composición, sin meta"
+		displayFolder: D2 RENAMU
+		lineageTag: 14de22c2-a65e-537d-8e95-fb12b32591eb
+
+	measure 'D2 Txt kpi 3.3' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.3", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN IF(c = "TOTAL", "Mediana: " & cmx & " " & FORMAT(vmx, "0.0%") & " · " & cmn & " " & FORMAT(vmn, "0.0%"), "Agregado · mediana " & FORMAT([D2 3.3 A], "0.0%"))
+		displayFolder: D2 RENAMU
+		lineageTag: e978453c-78fc-5de3-8ee0-d3cff1bb2448
+
+	measure 'D2 Txt kpi 3.3b' =
+			"Agregado · mediana " & FORMAT([D2 3.3b A], "0.0%") & " · composición"
+		displayFolder: D2 RENAMU
+		lineageTag: f4939457-073c-567a-92d2-34244633680c
+
+	measure 'D2 Txt kpi 3.4' =
+			"Agregado · mediana " & FORMAT([D2 3.4 A], "0.0%")
+		displayFolder: D2 RENAMU
+		lineageTag: c7727bd5-e2a2-5fbe-a404-8d7c0df71717
+
+	measure 'D2 Subtítulo' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.2", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN IF(c = "TOTAL", "La autonomía mediana va de " & FORMAT(vmx, "0.0%") & " en " & cmx & " a " & FORMAT(vmn, "0.0%") & " en " & cmn,
+			        "Categoría " & c & ": autonomía mediana de " & FORMAT([D2 3.2 A], "0.0%"))
+			    & "; la inversión pesa " & FORMAT([D2 3.3 agregado], "0.0%") & " del gasto."
+		displayFolder: D2 RENAMU
+		lineageTag: 9355ca12-6bbb-5590-aab8-5f62249359bc
+
+	measure 'D2 Meta' =
+			"Dashboard 2 · Analítico · indicadores 3.2, 3.3 y 3.4 · RENAMU 2022 (finanzas " & CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2") & ")"
+		displayFolder: D2 RENAMU
+		lineageTag: 784d8eba-45d1-5ac3-abf6-494111fc1bab
+
+	measure 'D2 Txt 3.3 nota' =
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.3", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN "Menor gasto de capital: " & cmn & " (" & FORMAT(vmn, "0.0%") & "); mayor: " & cmx & " (" & FORMAT(vmx, "0.0%") & ")."
+		displayFolder: D2 RENAMU
+		lineageTag: 2d4c43c3-975a-5a82-bc12-c8e76c942852
+
+	measure 'D2 Txt 3.4 nota' =
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.2")
+			VAR n = COUNTROWS(FILTER(ALL('Cat A-G'[categoria]), VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.4", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos") >= 1))
+			RETURN IF(n = 0, "Ninguna categoría llega a la meta de 100 %.", n & " de 7 categorías llegan a 100 %.")
+		displayFolder: D2 RENAMU
+		lineageTag: 47f33d32-af61-50ef-a1da-15b449ca9455
+
+	measure 'D3 p10' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = [D3 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[p10]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D3 Cobranza
+		lineageTag: a90ec7d0-047b-56ac-8be4-2d3976512081
+
+	measure 'D3 p90' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = [D3 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[p90]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D3 Cobranza
+		lineageTag: 578e8749-8619-5e6d-9499-5537c476d0d9
+
+	measure 'D3 Lbl cobranza' =
+			"Cobranza corriente " & [D3 Año]
+		displayFolder: D3 Cobranza
+		lineageTag: 3a50387b-b604-5d9d-9ec4-963cd1378f13
+
+	measure 'D3 Meta C kpi' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN IF(c = "TOTAL", [D3 A] + 0.5 * ([D3 P] - [D3 A]), [D3 C])
+		formatString: 0.0%
+		displayFolder: D3 Cobranza
+		lineageTag: 2195e638-beec-51ed-a23f-774d01de3c28
+
+	measure 'D3 Lbl meta' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN IF(c = "TOTAL", "Meta nacional (C)", "Meta de la categoría (C)")
+		displayFolder: D3 Cobranza
+		lineageTag: 381ff113-16da-51d9-bf48-c19714e277d8
+
+	measure 'D3 Txt cobranza' =
+			IF([D3 n] + 0 = 0, "sin municipalidades con dato", "Mediana · n = " & FORMAT([D3 n], "#,0") & " · agregado " & FORMAT([D3 agregado], "0.0%"))
+		displayFolder: D3 Cobranza
+		lineageTag: 2084fa0c-01e8-56df-a59b-6bfab74cba84
+
+	measure 'D3 Txt potencial' =
+			"Potencial (P) " & FORMAT([D3 P], "0.0%")
+		displayFolder: D3 Cobranza
+		lineageTag: 90291821-6071-56fd-90ec-8fb4f493b22a
+
+	measure 'D3 Dispersión' =
+			IF([D3 n] + 0 = 0, "sin dato", FORMAT([D3 p10], "0.0%") & " – " & FORMAT([D3 p90], "0.0%"))
+		displayFolder: D3 Cobranza
+		lineageTag: 711d382d-b62c-5329-919f-1f83fc5ec5ac
+
+	measure 'D3 Latencia kpi' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = [D3 Año]
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[latencia]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN IF(c = "TOTAL", vmx, [D3 latencia])
+		formatString: 0.0%
+		displayFolder: D3 Cobranza
+		lineageTag: 153b47a9-c401-5901-b319-1c6be75cf80e
+
+	measure 'D3 Lbl latencia' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN IF(c = "TOTAL", "Mayor latencia", "Latencia (categoría " & c & ")")
+		displayFolder: D3 Cobranza
+		lineageTag: 9d080700-7c14-54d6-8b43-523b9bcc10c7
+
+	measure 'D3 Txt latencia' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = [D3 Año]
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[latencia]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN IF(c = "TOTAL", "Categoría " & cmx & " · menor: " & cmn & " " & FORMAT(vmn, "0.0%"), "(C − A) / C: cuánto falta para la meta")
+		displayFolder: D3 Cobranza
+		lineageTag: 51c694f5-c78c-55dc-8a93-9289817d7f67
+
+	measure 'D3 n F y G' =
+			CALCULATE([D3 n] + 0, 'Sel Categoría'[categoria] = "F", REMOVEFILTERS('Sel Categoría')) + CALCULATE([D3 n] + 0, 'Sel Categoría'[categoria] = "G", REMOVEFILTERS('Sel Categoría'))
+		formatString: #,0
+		displayFolder: D3 Cobranza
+		lineageTag: a8aba7fe-1a1b-55cb-a0b2-a0cdeee96f77
+
+	measure 'D3 Sin dato txt' =
+			"n = " & FORMAT([D3 n F y G], "#,0")
+		displayFolder: D3 Cobranza
+		lineageTag: 6473e736-5a3b-5ddb-97a9-a06b12ffa3d4
+
+	measure 'D3 Sin predial' =
+			VAR a = [D3 Año]
+			RETURN COUNTROWS(FILTER(dim_municipalidad, dim_municipalidad[en_siaf])) -
+			    COUNTROWS(FILTER(fact_indicador_muni, fact_indicador_muni[indicador_id] = "3.5" && fact_indicador_muni[anio] = a))
+		formatString: #,0
+		displayFolder: D3 Cobranza
+		lineageTag: 3a4f61e2-5e42-5fb2-b4a4-5dcdf15471b4
+
+	measure 'D3 Txt sin predial' =
+			FORMAT([D3 Sin predial], "#,0") & " municipalidades sin predial " & [D3 Año]
+		displayFolder: D3 Cobranza
+		lineageTag: 39d4c37b-860d-5023-a1f8-9e886a201e8e
+
+	measure 'D3 Categorías sin dato' =
+			VAR a = [D3 Año]
+			RETURN CONCATENATEX(FILTER(ALL('Cat A-G'[categoria]), VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[n]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos") + 0 = 0), 'Cat A-G'[categoria], " y ", 'Cat A-G'[categoria], ASC)
+		displayFolder: D3 Cobranza
+		lineageTag: baaab946-29b7-5d96-b57b-b6054aef0c4f
+
+	measure 'D3 Categorías con dato' =
+			VAR a = [D3 Año]
+			RETURN CONCATENATEX(FILTER(ALL('Cat A-G'[categoria]), VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[n]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos") + 0 > 0), 'Cat A-G'[categoria], ", ", 'Cat A-G'[categoria], ASC)
+		displayFolder: D3 Cobranza
+		lineageTag: 1a5ba327-13d4-5954-a1e2-1bcf83d3f816
+
+	measure 'D3 Subtítulo' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = [D3 Año]
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.5", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN IF(c = "TOTAL", "La cobranza corriente mediana es " & FORMAT([D3 A], "0.0%") & " en " & a & ": de " & FORMAT(vmx, "0.0%") & " en " & cmx & " a " & FORMAT(vmn, "0.0%") & " en " & cmn & ".",
+			    IF([D3 n] + 0 = 0, "La categoría " & c & " no reporta emisión predial en " & a & ".",
+			       "Categoría " & c & ": cobranza corriente mediana " & FORMAT([D3 A], "0.0%") & " en " & a & " (meta " & FORMAT([D3 C], "0.0%") & ")."))
+		displayFolder: D3 Cobranza
+		lineageTag: 580f4208-7090-5242-9cf1-2f1bea1d9ce0
+
+	measure 'D3 Meta' =
+			"Dashboard 3 · Táctico · indicador 3.5 · SISMEPRE " & [D3 Año] & " · categorías " & [D3 Categorías con dato]
+		displayFolder: D3 Cobranza
+		lineageTag: 05777b16-e6e6-566b-8400-3df828dda1a3
+
+	measure 'D3 Nota filtro' =
+			VAR s = [D3 Categorías sin dato]
+			RETURN IF(s = "", "Todas las categorías tienen dato en " & [D3 Año], s & " sin predial " & [D3 Año] & " (n = 0)")
+		displayFolder: D3 Cobranza
+		lineageTag: 260dfd55-fe08-541d-bd01-e57b64834b83
+
+	measure 'D4 % usa_srtm' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN CALCULATE(MAX(mart_practicas_capacidad[pct_si]), mart_practicas_capacidad[tipo_muni] = "Todos", mart_practicas_capacidad[fuente] = "RENAMU", mart_practicas_capacidad[practica] = "usa_srtm", mart_practicas_capacidad[categoria] = c)
+		formatString: 0.0%
+		displayFolder: D4 Capacidad
+		lineageTag: d80238ff-7286-5fc4-b674-7ba0780d623a
+
+	measure 'D4 % tiene_sist_renta' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN CALCULATE(MAX(mart_practicas_capacidad[pct_si]), mart_practicas_capacidad[tipo_muni] = "Todos", mart_practicas_capacidad[fuente] = "RENAMU", mart_practicas_capacidad[practica] = "tiene_sist_renta", mart_practicas_capacidad[categoria] = c)
+		formatString: 0.0%
+		displayFolder: D4 Capacidad
+		lineageTag: 2ca46b1e-20e6-58d2-9c07-354522f40b65
+
+	measure 'D4 % personal_exclusivo' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN CALCULATE(MAX(mart_practicas_capacidad[pct_si]), mart_practicas_capacidad[tipo_muni] = "Todos", mart_practicas_capacidad[fuente] = "RENAMU", mart_practicas_capacidad[practica] = "personal_exclusivo", mart_practicas_capacidad[categoria] = c)
+		formatString: 0.0%
+		displayFolder: D4 Capacidad
+		lineageTag: c3691043-e548-5fd2-a4d7-2aa2b7724d62
+
+	measure 'D4 % area_coactiva' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN CALCULATE(MAX(mart_practicas_capacidad[pct_si]), mart_practicas_capacidad[tipo_muni] = "Todos", mart_practicas_capacidad[fuente] = "RENAMU", mart_practicas_capacidad[practica] = "area_coactiva", mart_practicas_capacidad[categoria] = c)
+		formatString: 0.0%
+		displayFolder: D4 Capacidad
+		lineageTag: 3f691116-ce62-58f3-a1ee-75e29deb7992
+
+	measure 'D4 % pago_linea' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN CALCULATE(MAX(mart_practicas_capacidad[pct_si]), mart_practicas_capacidad[tipo_muni] = "Todos", mart_practicas_capacidad[fuente] = "RENAMU", mart_practicas_capacidad[practica] = "pago_linea", mart_practicas_capacidad[categoria] = c)
+		formatString: 0.0%
+		displayFolder: D4 Capacidad
+		lineageTag: 82598784-6153-5f47-9a95-308d6c9f6e1b
+
+	measure 'D4 n RENAMU' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN CALCULATE(MAX(mart_practicas_capacidad[n]), mart_practicas_capacidad[tipo_muni] = "Todos", mart_practicas_capacidad[fuente] = "RENAMU", mart_practicas_capacidad[practica] = "usa_srtm", mart_practicas_capacidad[categoria] = c)
+		formatString: #,0
+		displayFolder: D4 Capacidad
+		lineageTag: b57683d2-4148-531e-8865-a402441fc515
+
+	measure 'D4 Txt n RENAMU' =
+			"De " & FORMAT([D4 n RENAMU], "#,0") & " municipalidades"
+		displayFolder: D4 Capacidad
+		lineageTag: dc8d987e-c175-53b0-8716-74e3d9921d66
+
+	measure 'D4 Práctica % Sí' =
+			[D4 Práctica pct_si]
+		formatString: 0.0%
+		displayFolder: D4 Capacidad
+		lineageTag: 9106be11-7aa4-5d24-b454-1e21e56b3c8d
+
+	measure 'D4 Subtítulo' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			VAR a = CALCULATE(MAX(fact_indicador_resumen[anio]), fact_indicador_resumen[indicador_id] = "3.9")
+			VAR t = FILTER(ADDCOLUMNS(ALL('Cat A-G'[categoria]), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.9a", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			VAR bajas = CONCATENATEX(FILTER(t, [v] = vmn), 'Cat A-G'[categoria], ", ", 'Cat A-G'[categoria], ASC)
+			RETURN IF(c = "TOTAL", "Pocas", "Categoría " & c & ": pocas") & " usan el SRTM (" & FORMAT([D4 % usa_srtm], "0.0%") & ") o el pago en línea ("
+			    & FORMAT([D4 % pago_linea], "0.0%") & ")" & IF(c = "TOTAL", "; la brecha está en " & bajas & ".", ".")
+		displayFolder: D4 Capacidad
+		lineageTag: 20a81aa2-2590-50c8-adfc-2a05eb9769c2
+
+	measure 'D4 Meta' =
+			"Dashboard 4 · Táctico · indicador 3.9 · RENAMU 2022 y cuestionario SISMEPRE " & [D4 Año]
+		displayFolder: D4 Capacidad
+		lineageTag: a67ee262-6ab6-517a-91c9-bbdfc472870a
+
+	measure 'D4 Nota filtro' =
+			"Subíndice SISMEPRE solo A–E (n = " & FORMAT(CALCULATE([D4 3.9b n], REMOVEFILTERS('Sel Categoría')), "#,0") & ")"
+		displayFolder: D4 Capacidad
+		lineageTag: 420ddc5f-bad6-5659-aee0-7a482222d906
+
+	measure 'D4 Txt SISMEPRE nota' =
+			VAR c = SWITCH(TRUE(),
+			    ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]),
+			    ISINSCOPE('Sel Categoría filas'[etiqueta]), SELECTEDVALUE('Sel Categoría filas'[categoria]),
+			    SELECTEDVALUE('Sel Categoría'[categoria], "TOTAL"))
+			RETURN FORMAT([D4 3.9b n] + 0, "#,0") & " entidades" & IF(c = "TOTAL", ", categorías A a E.", " de la categoría " & c & ".")
+		displayFolder: D4 Capacidad
+		lineageTag: c706ec8b-b88a-55e8-81e2-30ab63e13d6d
+
+	measure 'D5 Txt rho kpi' =
+			FORMAT([D5 rho con cuestionario], "0.00") & " con cuestionario (n = " & FORMAT([D5 n con cuestionario], "#,0") & ")"
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: de355bb4-094e-5304-b63e-339cfb5b79c9
+
+	measure 'D5 Txt mediana bajo' =
+			"Mediana · n = " & FORMAT([D5 n bajo] + 0, "#,0")
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 46e8ea56-b439-5c8b-a411-a5d285d86cbe
+
+	measure 'D5 Txt mediana alto' =
+			"Mediana · n = " & FORMAT([D5 n alto] + 0, "#,0")
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 1f243699-8c55-55af-b451-1e363c8615f9
+
+	measure 'D5 3.6 A' =
+			VAR g = [D5 Grupo]
+			VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+			VAR a = [D5 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.6", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: c83d8e4a-c3f4-57f3-8e46-95757a34d0f0
+
+	measure 'D5 3.6 n' =
+			VAR g = [D5 Grupo]
+			VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+			VAR a = [D5 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[n]), fact_indicador_resumen[indicador_id] = "3.6", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: #,0
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 16b0353c-b555-50ed-9c60-808b7963dbd0
+
+	measure 'D5 3.6 agregado' =
+			VAR g = [D5 Grupo]
+			VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+			VAR a = [D5 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.6", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: 0.0%
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 7d9aa7ee-3f87-59b2-9c54-52ab98082396
+
+	measure 'D5 3.7 A' =
+			VAR g = [D5 Grupo]
+			VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+			VAR a = [D5 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.7", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: #,0
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 5ac79d84-67a1-55ef-85e5-73e4a9ab933d
+
+	measure 'D5 3.7 n' =
+			VAR g = [D5 Grupo]
+			VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+			VAR a = [D5 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[n]), fact_indicador_resumen[indicador_id] = "3.7", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: #,0
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 542034f6-6651-5600-9bc5-49981aa34a94
+
+	measure 'D5 3.7 agregado' =
+			VAR g = [D5 Grupo]
+			VAR c = IF(ISINSCOPE('Cat A-G'[categoria]), SELECTEDVALUE('Cat A-G'[categoria]), IF(g = "A-E", "TOTAL", g))
+			VAR a = [D5 Año]
+			RETURN CALCULATE(MAX(fact_indicador_resumen[agregado]), fact_indicador_resumen[indicador_id] = "3.7", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = c, fact_indicador_resumen[tipo_muni] = "Todos")
+		formatString: #,0
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: e6e43797-4129-540e-b474-a9d8ed2d5ae1
+
+	measure 'D5 3.7 miles' =
+			DIVIDE([D5 3.7 A], 1000)
+		formatString: #,0
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: a654428c-5b74-52f9-b3c6-fda307a5c4b9
+
+	measure 'D5 3.7 txt' =
+			IF(ISBLANK([D5 3.7 A]), "sin dato", "S/ " & FORMAT([D5 3.7 A], "#,0"))
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: a821051c-1647-5ba0-a3d3-a9baece86868
+
+	measure 'D5 Txt 3.6 kpi' =
+			"Agregado " & FORMAT([D5 3.6 agregado], "0.0%") & " · n = " & FORMAT([D5 3.6 n] + 0, "#,0")
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: b9cd21d0-9038-55c4-9c26-7f8cb9290923
+
+	measure 'D5 Txt 3.7 kpi' =
+			"Mediana · n = " & FORMAT([D5 3.7 n] + 0, "#,0")
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 9dba0f51-0e3d-515d-a646-b4d1674ce4b9
+
+	measure 'D5 Subtítulo' =
+			VAR r = [D5 rho A-E]
+			RETURN "Cobranza mediana: " & FORMAT([D5 Mediana bajo], "0.0%") & " con índice bajo y " & FORMAT([D5 Mediana alto], "0.0%")
+			    & " con alto; asociación " & IF(ABS(r) < 0.3, "débil", IF(ABS(r) < 0.6, "moderada", "fuerte")) & " (ρ = " & FORMAT(r, "0.00") & ")."
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 75015395-7c40-5783-9929-7b6ee43d1725
+
+	measure 'D5 Meta' =
+			"Dashboard 5 · Analítico · indicadores 3.6, 3.7 y 3.8 · SISMEPRE " & [D5 Año] & ", SIAF " & [D5 Año] & " y RENAMU"
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 6cb2d012-38be-57d6-827b-778905b6e5fa
+
+	measure 'D5 Nota filtro' =
+			"Categorías A a E (" & [D5 Año] & ") · sin selección = A–E juntas"
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 32230d65-1229-50ef-9f8d-292651c3f167
+
+	measure 'D5 Txt terciles' =
+			VAR lo = CALCULATE([D5 Índice máx tercil], Tercil[nivel] = "bajo")
+			VAR hi = CALCULATE([D5 Índice mín tercil], Tercil[nivel] = "alto")
+			RETURN "Terciles del índice 3.9: bajo ≤ " & FORMAT(lo, "0.00") & "; alto ≥ " & FORMAT(hi, "0.00") & "."
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 738cf411-ec5a-5ff5-998b-180facaf41b6
+
+	measure 'D5 Txt 3.6 nota' =
+			VAR a = [D5 Año]
+			VAR t = FILTER(ADDCOLUMNS(FILTER(ALL('Cat A-G'[categoria]), 'Cat A-G'[categoria] IN {"A", "B", "C", "D", "E"}), "v", VAR k = 'Cat A-G'[categoria] RETURN CALCULATE(MAX(fact_indicador_resumen[A]), fact_indicador_resumen[indicador_id] = "3.6", fact_indicador_resumen[anio] = a, fact_indicador_resumen[categoria] = k, fact_indicador_resumen[tipo_muni] = "Todos")), NOT ISBLANK([v]))
+			VAR mx = TOPN(1, t, [v], DESC)
+			VAR mn = TOPN(1, t, [v], ASC)
+			VAR cmx = MAXX(mx, 'Cat A-G'[categoria])
+			VAR vmx = MAXX(mx, [v])
+			VAR cmn = MAXX(mn, 'Cat A-G'[categoria])
+			VAR vmn = MAXX(mn, [v])
+			RETURN "Mayor: " & cmx & " " & FORMAT(vmx, "0.0%") & "; menor: " & cmn & " " & FORMAT(vmn, "0.0%") & "."
+		displayFolder: D5 Capacidad y cobranza
+		lineageTag: 0aef498f-1721-577b-9cee-3410a53a64d1
 
 	column '_'
 		dataType: string

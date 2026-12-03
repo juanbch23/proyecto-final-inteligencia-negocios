@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "36317620febe2248e36a",
   "position": {
-    "x": 26.7,
-    "y": 538.7,
-    "z": 4800,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 4800
+    "x": 446.7,
+    "y": 240.0,
+    "z": 4300,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4300
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "¿De dónde vienen los ingresos? (% del ingreso total, agregado)",
+                    "value": "3.3 Gasto de capital / gasto total (mediana, %)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

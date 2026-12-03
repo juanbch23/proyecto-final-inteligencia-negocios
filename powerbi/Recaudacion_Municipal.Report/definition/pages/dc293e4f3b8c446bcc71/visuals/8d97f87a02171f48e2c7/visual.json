@@ -3,11 +3,11 @@
   "name": "8d97f87a02171f48e2c7",
   "position": {
     "x": 20.0,
-    "y": 1182.0,
-    "z": 5500,
+    "y": 694.7,
+    "z": 7200,
     "width": 1240.0,
-    "height": 24.0,
-    "tabOrder": 5500
+    "height": 22.7,
+    "tabOrder": 7200
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: RENAMU 2022 (P16_5, P17_7, P32, P33A, P31_3) y SISMEPRE rentas_respuestas (aplicación 2022).",
+                    "value": "Fuente: RENAMU 2022 (municipalidades con categoría) y cuestionario de gestión tributaria de SISMEPRE (aplicación 2022).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "a1f6b1d98362339a53c3",
   "position": {
-    "x": 26.7,
-    "y": 275.3,
-    "z": 3600,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 3600
+    "x": 29.3,
+    "y": 240.0,
+    "z": 3900,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 3900
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "% de municipalidades que tienen la práctica elegida",
+                    "value": "Subíndice RENAMU, 5 prácticas (mediana, %)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

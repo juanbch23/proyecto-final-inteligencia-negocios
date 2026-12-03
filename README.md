@@ -70,14 +70,16 @@ recalculan los KPI y los gráficos.
 
 **Power BI** (los mismos 6 dashboards, conectados a `data/gold` y `data/audit`):
 ```powershell
-powershell -ExecutionPolicy Bypass -File powerbibrir_powerbi.ps1 -actualizar
+powershell -ExecutionPolicy Bypass -File powerbi\abrir_powerbi.ps1 -actualizar
 ```
 El script escribe la carpeta del proyecto **de esa PC** en el parámetro `RutaProyecto` del modelo, abre
 `powerbi/Recaudacion_Municipal.pbip` (Power BI Desktop de Microsoft Store o el instalador clásico) y
 carga los datos. Sin `-actualizar` solo abre: luego pulsar **Inicio → Actualizar**. No hace falta correr
 el pipeline: `data/gold` y los controles de calidad vienen en el repo.
-Todos los filtros (año, categoría, indicador, práctica, grupo, capa) son segmentadores en la cabecera
-de cada página y recalculan tarjetas, gráficos y tablas. Abrirlo directo con doble clic también
+Cada página sigue el prototipo `protoripo/Dashboards_Recaudacion_v3_9.pptx`: banner con la pregunta y el
+hallazgo, botones de categoría A–G (y año en D1, D3 y D5), 5 tarjetas, 3 gráficos y 4 acciones. Los botones
+recalculan tarjetas, textos y gráficos. La página 7 es el anexo de auditoría del D6 (consistencia por año,
+hallazgos, cifras frente al documento y archivos del job de ingesta). Abrirlo directo con doble clic también
 funciona si el proyecto está en la misma ruta que la última vez que se ejecutó el script.
 Para regenerar el `.pbip` después de cambiar gold: `python powerbi/generar_powerbi.py`.
 
@@ -114,7 +116,7 @@ terciles 3.8, cobertura de categorías y que el HTML muestre exactamente el JSON
 
 `tests/verificar_powerbi.py` (con el `.pbip` abierto en Power BI Desktop) consulta el modelo con DAX,
 simulando **cada opción de cada filtro**, y lo compara con los JSON de los dashboards HTML.
-Última corrida: **9224 de 9224 controles cuadran** (detalle en `data/audit/verificacion_powerbi.csv`).
+Última corrida: **10934 de 10934 controles cuadran** (detalle en `data/audit/verificacion_powerbi.csv`).
 
 Prueba sin datos reales (datos sintéticos, ~5 min):
 ```bash
@@ -138,7 +140,7 @@ src/recaudacion/
 scripts/run_pipeline.py      ejecuta las capas
 notebooks/                   01_bronze … 04_auditoria · dashboards/ (generar_dashboards.py, HTML, D1–D6.ipynb)
 tests/                       verificar_cifras.py (verificación independiente) · verificar_powerbi.py · smoke_test.py
-powerbi/                     Recaudacion_Municipal.pbip (6 páginas) · abrir_powerbi.ps1 · generar_powerbi.py
+powerbi/                     Recaudacion_Municipal.pbip (6 dashboards + anexo) · abrir_powerbi.ps1 · generar_powerbi.py
 docs/                        DECISIONES.md (qué se corrigió y reglas) · AUDITORIA.md
 compose.yml · ejecutar_todo.ps1
 data/{raw,bronze,silver,gold,audit,quarantine}

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "734b683151f646e2f987",
   "position": {
-    "x": 653.3,
-    "y": 538.7,
-    "z": 5100,
-    "width": 600.0,
-    "height": 22.7,
-    "tabOrder": 5100
+    "x": 864.0,
+    "y": 240.0,
+    "z": 4700,
+    "width": 386.7,
+    "height": 26.7,
+    "tabOrder": 4700
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "¿En qué se gasta? (% del gasto total, agregado)",
+                    "value": "3.4 Cobertura del gasto corriente (mediana, %)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }

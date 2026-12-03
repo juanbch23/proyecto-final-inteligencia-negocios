@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "a3746f3fb6ef163c029e",
   "position": {
-    "x": 653.3,
-    "y": 275.3,
+    "x": 446.7,
+    "y": 240.0,
     "z": 4400,
-    "width": 600.0,
-    "height": 22.7,
+    "width": 386.7,
+    "height": 26.7,
     "tabOrder": 4400
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Índice de capacidad vs cobranza (cada punto, una municipalidad)",
+                    "value": "3.6 Peso del predial en lo recaudado (mediana, %)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
-                      "color": "#002147",
+                      "fontSize": "12pt",
+                      "color": "#1F3A5F",
                       "fontWeight": "bold"
                     }
                   }
