@@ -127,6 +127,21 @@ compose.yml · ejecutar_todo.ps1
 data/{raw,bronze,silver,gold,audit,quarantine}
 ```
 
+## Auditoría (todo en Parquet, `data/audit/<tabla>/run_id=<corrida>/`)
+| Tabla | Quién la escribe | Una fila por… | Qué guarda |
+|---|---|---|---|
+| `ingesta_ejecuciones` | job de ingesta | corrida del job | inicio, fin, segundos, archivos descubiertos / descargados / actualizados / sin cambios, errores, GB, resultado |
+| `ingesta_carga` | job de ingesta | archivo | fuente, URL, método (scraping / sondeo), estado, bytes, filas, **segundos**, MB/s, SHA-256, fecha del servidor, error |
+| `ejecuciones` | pipeline | corrida del pipeline | usuario, versiones, hash de `reglas.json` |
+| `pipeline_runs` | pipeline | etapa bronze/silver/gold | filas que entran, salen y se rechazan, duración, estado, error |
+| `dq_checks` | pipeline | control de calidad | observado vs esperado, OK / INFO / ALERTA / ERROR |
+| `file_manifest` | pipeline | archivo leído | tamaño, SHA-256, separador, codificación, columnas |
+
+El job escribe primero en CSV fila por fila (`data/audit/ingesta/*.csv`: si una corrida se corta, lo ya
+auditado no se pierde) y al terminar publica lo mismo en Parquet (`ingesta/auditoria_parquet.py`).
+Se consulta con `audit.leer("<tabla>")`, en `notebooks/04_auditoria.ipynb`, en el Dashboard 6 o desde Power BI.
+Además, `data/audit/verificacion_cifras.csv` guarda la verificación independiente de los dashboards.
+
 ## Tablas gold principales
 `dim_municipalidad`, `dim_categoria`, `dim_indicador`, `dim_anio` · `fact_siaf_muni_anio` ·
 `fact_indicador_muni` (tabla larga: indicador, año, ubigeo, categoría, valor, numerador, denominador,

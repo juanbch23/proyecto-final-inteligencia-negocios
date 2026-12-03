@@ -331,18 +331,12 @@
  ],
  "ingesta": {
   "ejecucion": {
-   "id_ejecucion": "20261202_205914",
-   "inicio": "2026-12-02T20:59:14",
-   "fin": "2026-12-02T21:14:20",
-   "segundos": "905.2",
-   "fuentes": "siaf sismepre renamu",
-   "archivos_descubiertos": "29",
-   "descargados": "0",
-   "actualizados": "3",
-   "sin_cambios": "26",
-   "manuales_ok": "2",
-   "errores": "0",
-   "gb_descargados": "0.866",
+   "id_ejecucion": "20261202_220734",
+   "inicio": "2026-12-02 22:07:34",
+   "fin": "2026-12-02T22:07:41",
+   "segundos": 6.8,
+   "archivos_descubiertos": 29,
+   "gb_descargados": 0.0,
    "resultado": "OK"
   },
   "archivos": [
@@ -351,9 +345,9 @@
     "archivo": "2009-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "578912608",
-    "filas": "1235428",
-    "segundos": "4.9",
+    "bytes": 578912608,
+    "filas": 1235428,
+    "segundos": 0.0,
     "sha256": "73e4fbd18a5328de4d364785e4ccb098f8ba64908c6c215327eae99a17c98dd0"
    },
    {
@@ -361,9 +355,9 @@
     "archivo": "2010-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "622435890",
-    "filas": "1320104",
-    "segundos": "2.1",
+    "bytes": 622435890,
+    "filas": 1320104,
+    "segundos": 0.0,
     "sha256": "47e663098b726f6b9ddb6577d7ac079ce4f5e17d3aa82bfe618d06bc7c53d1c0"
    },
    {
@@ -371,9 +365,9 @@
     "archivo": "2011-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "637240960",
-    "filas": "1348362",
-    "segundos": "2.1",
+    "bytes": 637240960,
+    "filas": 1348362,
+    "segundos": 0.0,
     "sha256": "100b25e04d0264ab79513eb21d74804e70a34ca406ad6524ca93318177df7435"
    },
    {
@@ -381,9 +375,9 @@
     "archivo": "2012-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "366973396",
-    "filas": "759578",
-    "segundos": "1.2",
+    "bytes": 366973396,
+    "filas": 759578,
+    "segundos": 0.0,
     "sha256": "6cc52042ccabc1ca462841df2f783ff1b0ea7ca6fbc2dff4553c6727caabfd39"
    },
    {
@@ -391,9 +385,9 @@
     "archivo": "2013-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "348611152",
-    "filas": "721663",
-    "segundos": "1.2",
+    "bytes": 348611152,
+    "filas": 721663,
+    "segundos": 0.0,
     "sha256": "8b895e6548fd606439408a41cad155142e166cde2edd7355964e5d9c7c59b946"
    },
    {
@@ -401,9 +395,9 @@
     "archivo": "2014-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "364813710",
-    "filas": "753998",
-    "segundos": "1.4",
+    "bytes": 364813710,
+    "filas": 753998,
+    "segundos": 0.0,
     "sha256": "38349f9f5b5131e44d1da46b188c5502bd9a5e466c22f27efdaa24f5dfa9d49c"
    },
    {
@@ -411,9 +405,9 @@
     "archivo": "2015-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "380709850",
-    "filas": "781007",
-    "segundos": "1.2",
+    "bytes": 380709850,
+    "filas": 781007,
+    "segundos": 0.0,
     "sha256": "d74bef16d28300577cb7afd7eda83d069b7b0a161432accd2e15229940e60bb2"
    },
    {
@@ -421,9 +415,9 @@
     "archivo": "2016-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "372292757",
-    "filas": "764731",
-    "segundos": "1.4",
+    "bytes": 372292757,
+    "filas": 764731,
+    "segundos": 0.0,
     "sha256": "96eea53a3e2dcd11da0f4ab1ef89f01e09b1c5f81ddf7dbf3d99acef820245d4"
    },
    {
@@ -431,9 +425,9 @@
     "archivo": "2017-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "332747248",
-    "filas": "683816",
-    "segundos": "1.0",
+    "bytes": 332747248,
+    "filas": 683816,
+    "segundos": 0.0,
     "sha256": "b0ec7fa75cf0dc7b7d6ddfbdaf1355b8ad866a7b1f749f1a1685efea02beafd8"
    },
    {
@@ -441,9 +435,9 @@
     "archivo": "2018-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "319062399",
-    "filas": "656859",
-    "segundos": "1.0",
+    "bytes": 319062399,
+    "filas": 656859,
+    "segundos": 0.0,
     "sha256": "b427a21b3ab51fa2f7fad0e15f2973f10206045fabe05b36c3711ba58085e3e5"
    },
    {
@@ -451,9 +445,9 @@
     "archivo": "2019-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "343639652",
-    "filas": "706695",
-    "segundos": "1.4",
+    "bytes": 343639652,
+    "filas": 706695,
+    "segundos": 0.0,
     "sha256": "f947b690e2f8361d43205637774feb0d967e531d0f1d7c02dde437f5650ea663"
    },
    {
@@ -461,9 +455,9 @@
     "archivo": "2020-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "338241106",
-    "filas": "692729",
-    "segundos": "1.4",
+    "bytes": 338241106,
+    "filas": 692729,
+    "segundos": 0.0,
     "sha256": "556ba86adef67c9610acfd8b24adcb7055caa26d1b7c38b1bf68b063af0eb8c7"
    },
    {
@@ -471,9 +465,9 @@
     "archivo": "2021-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "403417098",
-    "filas": "828317",
-    "segundos": "1.6",
+    "bytes": 403417098,
+    "filas": 828317,
+    "segundos": 0.0,
     "sha256": "479a343dc32a5f3ab0b1deef396681992bcaa25870396842ed94e1d772ea693e"
    },
    {
@@ -481,9 +475,9 @@
     "archivo": "2022-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "377233156",
-    "filas": "774954",
-    "segundos": "3.0",
+    "bytes": 377233156,
+    "filas": 774954,
+    "segundos": 0.0,
     "sha256": "8481bbcd4da03a4fa7821c446c00c7fd0856e6f0d4491a0c0b99fe034c0b27a7"
    },
    {
@@ -491,9 +485,9 @@
     "archivo": "2023-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "362058435",
-    "filas": "743452",
-    "segundos": "3.0",
+    "bytes": 362058435,
+    "filas": 743452,
+    "segundos": 0.0,
     "sha256": "4d2229eba6c2f384991b4d1eb2a7dffde1cc947e1ee391d76e3295580dad99e3"
    },
    {
@@ -501,9 +495,9 @@
     "archivo": "2024-Ingreso.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "369942256",
-    "filas": "758116",
-    "segundos": "2.1",
+    "bytes": 369942256,
+    "filas": 758116,
+    "segundos": 0.0,
     "sha256": "3febe514ca0def27dca921c991988952e14a5c4469893a6d0fbb42b904037dc8"
    },
    {
@@ -511,19 +505,19 @@
     "archivo": "2025-Ingreso-Mensual.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "429297280",
-    "filas": "878731",
-    "segundos": "2.0",
+    "bytes": 429297280,
+    "filas": 878731,
+    "segundos": 0.0,
     "sha256": "dbd93d6aea6973ebcb5688dd11fa383019580715658022f79f77c591acdd421e"
    },
    {
     "fuente": "siaf",
     "archivo": "2025-Ingreso-Diario.csv",
     "metodo_obtencion": "sondeo_servidor",
-    "estado": "ACTUALIZADO",
-    "bytes": "429307953",
-    "filas": "878754",
-    "segundos": "563.7",
+    "estado": "SIN_CAMBIOS",
+    "bytes": 429307953,
+    "filas": 878754,
+    "segundos": 0.0,
     "sha256": "aee4f981c61b485273de62bee9eac4227f628f50ce421cb09e69d2573b7b5514"
    },
    {
@@ -531,29 +525,29 @@
     "archivo": "2026-Ingreso-Mensual.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "319913064",
-    "filas": "655508",
-    "segundos": "0.7",
+    "bytes": 319913064,
+    "filas": 655508,
+    "segundos": 0.0,
     "sha256": "0b06c7d0e953e49d55d2ad79eb5d6ba7d6c7005b89ce9a654f1663cdab0fa96d"
    },
    {
     "fuente": "siaf",
     "archivo": "2026-Ingreso-Diario.csv",
     "metodo_obtencion": "sondeo_servidor",
-    "estado": "ACTUALIZADO",
-    "bytes": "397956326",
-    "filas": "814685",
-    "segundos": "237.6",
+    "estado": "SIN_CAMBIOS",
+    "bytes": 397956326,
+    "filas": 814685,
+    "segundos": 0.0,
     "sha256": "3a858cce2ecc482cf629e4e99be666c5fad73eb5b8a0988b2859735760abd159"
    },
    {
     "fuente": "sismepre",
     "archivo": "rentas_esat_estadistica_atm.csv",
     "metodo_obtencion": "sondeo_servidor",
-    "estado": "ACTUALIZADO",
-    "bytes": "38373341",
-    "filas": "149892",
-    "segundos": "20.5",
+    "estado": "SIN_CAMBIOS",
+    "bytes": 38373341,
+    "filas": 149892,
+    "segundos": 0.0,
     "sha256": "629acd1e662038ea7f8e71b1729a69b96b7d2ee25a36cfd1d32b4a67f429380a"
    },
    {
@@ -561,9 +555,9 @@
     "archivo": "rentas_entidad_estado.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "1648057",
-    "filas": "20391",
-    "segundos": "0.1",
+    "bytes": 1648057,
+    "filas": 20391,
+    "segundos": 0.0,
     "sha256": "c5be5dd61af8d55a36478b8ba47dfca1c3b9c53ee766d875ced29410b54984cf"
    },
    {
@@ -571,9 +565,9 @@
     "archivo": "rentas_respuestas.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "18909431",
-    "filas": "322675",
-    "segundos": "0.2",
+    "bytes": 18909431,
+    "filas": 322675,
+    "segundos": 0.0,
     "sha256": "46009aa5628dffc35e89a8301dd786042e763743794d7c3a956a3d80169a833c"
    },
    {
@@ -581,9 +575,9 @@
     "archivo": "rentas_preguntas.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "247737",
-    "filas": "1009",
-    "segundos": "0.2",
+    "bytes": 247737,
+    "filas": 1009,
+    "segundos": 0.0,
     "sha256": "cba9ebf7aeab488eb61290c1202321a7b7b3d37d32d98cd68b54b4ee3b309b27"
    },
    {
@@ -591,9 +585,9 @@
     "archivo": "rentas_formulario.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "13869",
-    "filas": "114",
-    "segundos": "0.1",
+    "bytes": 13869,
+    "filas": 114,
+    "segundos": 0.0,
     "sha256": "93b9b8d38627d58f393473e7f985323aef72ace5d74192480de882720e6d3070"
    },
    {
@@ -601,9 +595,9 @@
     "archivo": "rentas_estadistica.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "10400",
-    "filas": "260",
-    "segundos": "0.1",
+    "bytes": 10400,
+    "filas": 260,
+    "segundos": 0.0,
     "sha256": "26deb0f9427a44c6b104d20198ec401611345ca4d8e897d471eb731eb7c62540"
    },
    {
@@ -611,9 +605,9 @@
     "archivo": "rentas_ano_aplicacion.csv",
     "metodo_obtencion": "sondeo_servidor",
     "estado": "SIN_CAMBIOS",
-    "bytes": "2913",
-    "filas": "27",
-    "segundos": "0.1",
+    "bytes": 2913,
+    "filas": 27,
+    "segundos": 0.0,
     "sha256": "9f9a9b02c66e170ac1958384112c592412aa2e3fcbeb7683c8cff7ba7e1eeb38"
    },
    {
@@ -621,9 +615,9 @@
     "archivo": "RENAMU_2022_Diccionario.pdf",
     "metodo_obtencion": "scraping_html",
     "estado": "SIN_CAMBIOS",
-    "bytes": "718281",
-    "filas": "",
-    "segundos": "0.0",
+    "bytes": 718281,
+    "filas": null,
+    "segundos": 0.0,
     "sha256": "b4d84591687994c32aa82aa08973943700ad11877fd748db0ce03066eb507339"
    },
    {
@@ -631,9 +625,9 @@
     "archivo": "RENAMU_2022.zip",
     "metodo_obtencion": "scraping_html",
     "estado": "SIN_CAMBIOS",
-    "bytes": "1919681",
-    "filas": "1874",
-    "segundos": "0.1",
+    "bytes": 1919681,
+    "filas": 1874,
+    "segundos": 0.0,
     "sha256": "359aae23bed8619dd14778965e0bfd0ca23997c050d22960a41f93e6f837abe4"
    },
    {
@@ -641,9 +635,9 @@
     "archivo": "Ingreso_Recaudado_Diccionario.csv",
     "metodo_obtencion": "manual",
     "estado": "MANUAL_VERIFICADO",
-    "bytes": "4803",
-    "filas": "48",
-    "segundos": "",
+    "bytes": 4803,
+    "filas": 48,
+    "segundos": null,
     "sha256": "c5826d3bfa8d9e0c888bce3c6eec1b5dcc072bf88eb56a937396198336349e06"
    },
    {
@@ -651,9 +645,9 @@
     "archivo": "CategoriasMunicipalidades.csv",
     "metodo_obtencion": "manual",
     "estado": "MANUAL_VERIFICADO",
-    "bytes": "42326",
-    "filas": "1891",
-    "segundos": "",
+    "bytes": 42326,
+    "filas": 1891,
+    "segundos": null,
     "sha256": "125ad97358789ca0117638b3d637942dd8bcf5d962f48366b8fafeb4f4c7b3f5"
    }
   ]

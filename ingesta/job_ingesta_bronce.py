@@ -125,6 +125,11 @@ def main():
     })
     log(f"=== FIN {resultado} en {segundos} s | descubiertos {descubiertos} | "
         + ", ".join(f"{k.lower()} {v}" for k, v in sorted(estados.items())) + " ===")
+    try:  # misma auditoría en Parquet (data/audit/ingesta_carga, data/audit/ingesta_ejecuciones)
+        from auditoria_parquet import publicar
+        log(f"Auditoría publicada en Parquet: {publicar([id_ejecucion])}")
+    except Exception as e:  # noqa: BLE001  (sin pandas/pyarrow queda solo el CSV)
+        log(f"AVISO: no se pudo publicar la auditoría en Parquet ({e}); queda en CSV")
     archivo_log.close()
     return 1 if hubo_fallas else 0
 

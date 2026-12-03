@@ -234,19 +234,23 @@ def datos_d6() -> dict:
     controles = [{"clave": r.clave, "descripcion": r.descripcion, "observado": _f(r.observado, 4),
                   "referencia_documento": _f(r.referencia_documento, 4), "estado": r.estado}
                  for r in gold("controles_documento").itertuples()]
-    # Auditoría del job de ingesta (data/audit/ingesta)
+    # Auditoría del job de ingesta (Parquet: data/audit/ingesta_ejecuciones e ingesta_carga)
     ingesta = {"ejecucion": None, "archivos": []}
-    carpeta = Path(config.AUDIT_DIR) / "ingesta"
-    ej, ca = carpeta / "auditoria_ejecuciones.csv", carpeta / "auditoria_carga.csv"
-    if ej.exists():
-        filas = list(csv.DictReader(open(ej, encoding="utf-8")))
-        if filas:
-            ingesta["ejecucion"] = filas[-1]
-            ultimo = filas[-1]["id_ejecucion"]
-            if ca.exists():
-                ingesta["archivos"] = [{k: r[k] for k in ("fuente", "archivo", "metodo_obtencion", "estado", "bytes",
-                                                          "filas", "segundos", "sha256")}
-                                       for r in csv.DictReader(open(ca, encoding="utf-8")) if r["id_ejecucion"] == ultimo]
+    ej = leer("ingesta_ejecuciones")
+    if not ej.empty:
+        ej = ej[ej.resultado != "SOLO_DESCUBRIMIENTO"].sort_values("inicio")
+    if not ej.empty:
+        u = ej.iloc[-1]
+        ingesta["ejecucion"] = {"id_ejecucion": u.run_id, "inicio": str(u.inicio), "fin": str(u.fin).replace(" ", "T"),
+                                "segundos": _f(u.segundos), "archivos_descubiertos": int(u.archivos_descubiertos),
+                                "gb_descargados": _f(u.gb_descargados), "resultado": u.resultado}
+        ca = leer("ingesta_carga", u.run_id)
+        ingesta["archivos"] = [{"fuente": r.fuente, "archivo": r.archivo, "metodo_obtencion": r.metodo_obtencion,
+                                "estado": r.estado, "bytes": None if pd.isna(r.bytes) else int(r.bytes),
+                                "filas": None if pd.isna(r.filas) else int(r.filas),
+                                "segundos": None if pd.isna(r.segundos) else float(r.segundos),
+                                "sha256": None if pd.isna(r.sha256) else r.sha256}
+                               for r in ca.itertuples()]
     return {"cobertura": cobertura, "consistencia_predial": consistencia, "resumen_dq": resumen_dq,
             "hallazgos": hallazgos, "controles": controles, "ingesta": ingesta}
 

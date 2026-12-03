@@ -13,5 +13,6 @@ services:
       # src del proyecto + PySpark de la imagen (sin esto 'python script.py' no encuentra pyspark)
       - PYTHONPATH=/home/jovyan/src:/usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.7-src.zip
       - RM_SPARK_MEM=5g
+      - TZ=America/Lima   # misma hora que Windows en las auditorías
     volumes:
       - ./:/home/jovyan
