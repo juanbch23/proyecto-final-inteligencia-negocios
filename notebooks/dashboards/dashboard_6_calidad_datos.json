@@ -214,12 +214,12 @@
  },
  "controles_por_fuente": {
   "Categorías": {
-   "OK": 4,
-   "INFO": 2
+   "INFO": 23,
+   "OK": 6
   },
   "Cruce entre fuentes": {
-   "INFO": 22,
-   "OK": 6
+   "OK": 4,
+   "INFO": 1
   },
   "Indicadores (gold)": {
    "INFO": 41,

@@ -10704,10 +10704,10 @@ D6,gráfico categorías sel=G G|elegida,592,592,OK
 D6,gráfico categorías sel=G G|otras,,,OK
 D6,gráfico categorías sel=G SIN|elegida,,,OK
 D6,gráfico categorías sel=G SIN|otras,46,46,OK
-D6,controles por fuente Categorías|OK,4,4,OK
-D6,controles por fuente Categorías|INFO,2,2,OK
-D6,controles por fuente Cruce entre fuentes|INFO,22,22,OK
-D6,controles por fuente Cruce entre fuentes|OK,6,6,OK
+D6,controles por fuente Categorías|INFO,23,23,OK
+D6,controles por fuente Categorías|OK,6,6,OK
+D6,controles por fuente Cruce entre fuentes|OK,4,4,OK
+D6,controles por fuente Cruce entre fuentes|INFO,1,1,OK
 D6,controles por fuente Indicadores (gold)|INFO,41,41,OK
 D6,controles por fuente Indicadores (gold)|OK,3,3,OK
 D6,controles por fuente RENAMU|OK,10,10,OK

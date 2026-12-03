@@ -93,7 +93,7 @@ COL_CALC = {
                    "dq_checks[ts] = CALCULATE(MAX(dq_checks[ts]), ALLEXCEPT(dq_checks, dq_checks[capa], dq_checks[objeto], dq_checks[control]))"),
                   # misma regla que dash_datos.fuente_control
                   ("fuente", "string",
-                   'SWITCH(TRUE(), CONTAINSSTRING(dq_checks[objeto], "dim_municipalidad"), "Cruce entre fuentes", '
+                   'SWITCH(TRUE(), CONTAINSSTRING(dq_checks[objeto], "dim_municipalidad"), IF(CONTAINSSTRING(dq_checks[control], "categoria"), "Categorías", "Cruce entre fuentes"), '
                    'dq_checks[capa] = "gold", "Indicadores (gold)", '
                    'CONTAINSSTRING(dq_checks[objeto], "categorias") || CONTAINSSTRING(dq_checks[objeto], "sismepre_categoria"), "Categorías", '
                    'CONTAINSSTRING(dq_checks[objeto], "siaf"), "SIAF", CONTAINSSTRING(dq_checks[objeto], "sismepre"), "SISMEPRE", '

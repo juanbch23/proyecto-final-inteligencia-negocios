@@ -204,11 +204,11 @@ def _ultimo_por_control(dq: pd.DataFrame) -> pd.DataFrame:
 ANIO_CRUCE = 2021   # año del cruce SIAF–SISMEPRE en la tarjeta (mismo corte que RENAMU finanzas y D5)
 
 
-def fuente_control(capa: str, objeto: str) -> str:
+def fuente_control(capa: str, objeto: str, control: str = "") -> str:
     """Fuente de datos a la que pertenece un control de calidad (misma regla que la columna dq_checks[fuente] de Power BI)."""
     o = objeto.lower()
-    if "dim_municipalidad" in o:
-        return "Cruce entre fuentes"
+    if "dim_municipalidad" in o:   # el cruce de fuentes también asigna la categoría: esos controles van a "Categorías"
+        return "Categorías" if "categoria" in control.lower() else "Cruce entre fuentes"
     if capa == "gold":
         return "Indicadores (gold)"
     if "categorias" in o or "sismepre_categoria" in o:
@@ -256,7 +256,7 @@ def datos_d6() -> dict:
     hallazgos, resumen_dq, por_fuente_dq, calidad = [], {}, {}, {}
     if not dq.empty:
         u = _ultimo_por_control(dq)
-        u = u.assign(fuente=[fuente_control(c, o) for c, o in zip(u.capa, u.objeto)])
+        u = u.assign(fuente=[fuente_control(c, o, k) for c, o, k in zip(u.capa, u.objeto, u.control)])
         por_fuente_dq = {f: {k: int(v) for k, v in g.estado.value_counts().items()} for f, g in u.groupby("fuente")}
 
         def _ctrl(nombre):

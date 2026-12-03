@@ -104,7 +104,7 @@ table dq_checks
 
 		annotation SummarizationSetBy = User
 
-	column fuente = SWITCH(TRUE(), CONTAINSSTRING(dq_checks[objeto], "dim_municipalidad"), "Cruce entre fuentes", dq_checks[capa] = "gold", "Indicadores (gold)", CONTAINSSTRING(dq_checks[objeto], "categorias") || CONTAINSSTRING(dq_checks[objeto], "sismepre_categoria"), "Categorías", CONTAINSSTRING(dq_checks[objeto], "siaf"), "SIAF", CONTAINSSTRING(dq_checks[objeto], "sismepre"), "SISMEPRE", CONTAINSSTRING(dq_checks[objeto], "renamu"), "RENAMU", "Otros")
+	column fuente = SWITCH(TRUE(), CONTAINSSTRING(dq_checks[objeto], "dim_municipalidad"), IF(CONTAINSSTRING(dq_checks[control], "categoria"), "Categorías", "Cruce entre fuentes"), dq_checks[capa] = "gold", "Indicadores (gold)", CONTAINSSTRING(dq_checks[objeto], "categorias") || CONTAINSSTRING(dq_checks[objeto], "sismepre_categoria"), "Categorías", CONTAINSSTRING(dq_checks[objeto], "siaf"), "SIAF", CONTAINSSTRING(dq_checks[objeto], "sismepre"), "SISMEPRE", CONTAINSSTRING(dq_checks[objeto], "renamu"), "RENAMU", "Otros")
 		dataType: string
 		lineageTag: 30161b43-938f-50eb-945b-db02140bf129
 		summarizeBy: none
