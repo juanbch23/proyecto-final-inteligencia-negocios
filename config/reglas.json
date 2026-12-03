@@ -1,0 +1,504 @@
+{
+  "proyecto": "recaudacion_municipal",
+  "anios": {
+    "inicio": 2009,
+    "fin": "auto",
+    "parciales": "auto",
+    "nota": "fin = año actual; parcial = año actual (en curso). El profesor pidió 2009-2026."
+  },
+  "siaf": {
+    "fuente_por_anio": {
+      "2025": "diario",
+      "2026": "diario"
+    },
+    "nivel_gobierno": "M",
+    "excluir_nombre_contiene": [
+      "MANCOMUNIDAD"
+    ],
+    "geneticas_financiamiento": [
+      8,
+      9
+    ],
+    "palabra_predial": "PREDIAL"
+  },
+  "sismepre": {
+    "formularios": [
+      "3A",
+      "3B",
+      "3C"
+    ],
+    "mes_total_anual": 13,
+    "anio_min_categoria": 2019,
+    "categorias_validas": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ],
+    "pii_columnas": [
+      "CORREO",
+      "USUARIO_ENVIO_ID"
+    ]
+  },
+  "categoria": {
+    "sismepre_desde": 2024,
+    "sismepre_respaldo_desde": 2019,
+    "archivo_csv": "CategoriasMunicipalidades.csv",
+    "nota": "1) CLASIFICACION de SISMEPRE (aplicación más reciente desde 2024); 2) CSV del profesor emparejado por nombre (src/recaudacion/categorias_csv.py); 3) SISMEPRE 2019-2023; 4) SIN."
+  },
+  "renamu": {
+    "anio_archivo": 2022,
+    "anio_finanzas": 2021,
+    "anio_gestion": 2022,
+    "tipomuni_validos": [
+      1,
+      2
+    ],
+    "anios_vigencia_supuesto": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "umbrales": {
+    "semaforo_ambar": 0.1,
+    "meta_fraccion_distancia": 0.5,
+    "cobranza_max": 1.5,
+    "peso_predial_max": 1.0,
+    "personal_tributario_min": 1,
+    "personal_tributario_max": 500,
+    "nivel_capacidad_bajo_hasta": 0.3,
+    "nivel_capacidad_medio_hasta": 0.6,
+    "nota_niveles": "los niveles fijos se usan en fact_capacidad_muni; el indicador 3.8 usa TERCILES del índice 3.9 (tres grupos de igual tamaño)",
+    "cuadre_renamu_soles": 1.0
+  },
+  "cuestionario": {
+    "aplicacion": 2022,
+    "min_respondidas": 8,
+    "practicas": {
+      "area_coactiva": [
+        12
+      ],
+      "uso_catastro": [
+        21
+      ],
+      "indicador_morosidad": [
+        22
+      ],
+      "proc_registro_predios": [
+        39
+      ],
+      "proc_registro_contribuyentes": [
+        40
+      ],
+      "proc_declaracion_jurada": [
+        41
+      ],
+      "proc_calculo_deuda": [
+        42
+      ],
+      "proc_fiscalizacion": [
+        43
+      ],
+      "fraccionamiento": [
+        44
+      ],
+      "estrategia_cobranza": [
+        80
+      ]
+    }
+  },
+  "indicadores": [
+    {
+      "id": "3.1",
+      "nombre": "Ejecución de la recaudación",
+      "tipo": "KPI",
+      "fuente": "SIAF",
+      "direccion": "mayor",
+      "meta": "fija",
+      "meta_fija": 1.0,
+      "formato": "pct",
+      "anio_modo": "serie",
+      "formula": "MONTO_RECAUDADO / MONTO_PIM"
+    },
+    {
+      "id": "3.1b",
+      "nombre": "Ejecución sin genéricas 8 y 9",
+      "tipo": "KPI",
+      "fuente": "SIAF",
+      "direccion": "mayor",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "serie",
+      "formula": "MONTO_RECAUDADO / MONTO_PIM sin financiamiento"
+    },
+    {
+      "id": "3.2",
+      "nombre": "Autonomía del ingreso",
+      "tipo": "KRI",
+      "fuente": "RENAMU",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C96_1 / (C96 - C96_4)"
+    },
+    {
+      "id": "3.2b",
+      "nombre": "Dependencia de transferencias",
+      "tipo": "KRI",
+      "fuente": "RENAMU",
+      "direccion": "menor",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C96_3 / (C96 - C96_4)"
+    },
+    {
+      "id": "3.3",
+      "nombre": "Inversión (gasto de capital)",
+      "tipo": "KRI",
+      "fuente": "RENAMU",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C97_2 / C97"
+    },
+    {
+      "id": "3.3b",
+      "nombre": "Peso del personal en el gasto",
+      "tipo": "KRI",
+      "fuente": "RENAMU",
+      "direccion": "menor",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C97_1_1 / C97"
+    },
+    {
+      "id": "3.3c",
+      "nombre": "Gasto corriente sobre gasto total",
+      "tipo": "KRI",
+      "fuente": "RENAMU",
+      "direccion": "na",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C97_1 / C97"
+    },
+    {
+      "id": "3.3d",
+      "nombre": "Servicio de la deuda sobre gasto total",
+      "tipo": "KRI",
+      "fuente": "RENAMU",
+      "direccion": "menor",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C97_3 / C97"
+    },
+    {
+      "id": "3.4",
+      "nombre": "Cobertura del gasto corriente",
+      "tipo": "PI",
+      "fuente": "RENAMU",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C96_1 / C97_1"
+    },
+    {
+      "id": "3.4b",
+      "nombre": "Impuestos sobre personal",
+      "tipo": "PI",
+      "fuente": "RENAMU",
+      "direccion": "mayor",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "referencia",
+      "anio_ref": 2021,
+      "formula": "C96_1_1 / C97_1_1"
+    },
+    {
+      "id": "3.5",
+      "nombre": "Cobranza corriente del predial",
+      "tipo": "PI",
+      "fuente": "SISMEPRE",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "pct",
+      "anio_modo": "serie",
+      "formula": "MON_RECAUDACTUAL_ORDIN (suma de meses 1-12; si no hay meses, mes 13) / MON_EMISIONPREDIAL_AFECTO (mes 13); válido si <= 150 %"
+    },
+    {
+      "id": "3.6",
+      "nombre": "Peso del predial en lo recaudado",
+      "tipo": "KRI",
+      "fuente": "SIAF+SISMEPRE",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "pct",
+      "anio_modo": "serie",
+      "formula": "predial SISMEPRE / MONTO_RECAUDADO SIAF (sin genéricas 8 y 9)"
+    },
+    {
+      "id": "3.7",
+      "nombre": "Predial por trabajador tributario",
+      "tipo": "PI",
+      "fuente": "SISMEPRE+RENAMU",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "soles",
+      "anio_modo": "serie",
+      "formula": "predial SISMEPRE / P32_1_T"
+    },
+    {
+      "id": "3.8",
+      "nombre": "Cobranza según capacidad tributaria",
+      "tipo": "PI",
+      "fuente": "SISMEPRE+RENAMU",
+      "direccion": "mayor",
+      "meta": "none",
+      "formato": "pct",
+      "anio_modo": "serie",
+      "formula": "mediana de 3.5 por tercil del índice 3.9 (A-E)"
+    },
+    {
+      "id": "3.9",
+      "nombre": "Índice de capacidad de gestión tributaria",
+      "tipo": "PI",
+      "fuente": "RENAMU+SISMEPRE",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "indice",
+      "anio_modo": "referencia",
+      "anio_ref": 2022,
+      "formula": "promedio(subíndice RENAMU, subíndice SISMEPRE)"
+    },
+    {
+      "id": "3.9a",
+      "nombre": "Subíndice de capacidad RENAMU (5 prácticas)",
+      "tipo": "PI",
+      "fuente": "RENAMU",
+      "direccion": "mayor",
+      "meta": "mitad_distancia",
+      "formato": "indice",
+      "anio_modo": "referencia",
+      "anio_ref": 2022,
+      "formula": "promedio de 5 prácticas Sí/No"
+    },
+    {
+      "id": "3.9b",
+      "nombre": "Subíndice de capacidad SISMEPRE (10 prácticas)",
+      "tipo": "PI",
+      "fuente": "SISMEPRE",
+      "direccion": "mayor",
+      "meta": "none",
+      "formato": "indice",
+      "anio_modo": "referencia",
+      "anio_ref": 2022,
+      "formula": "promedio de 10 prácticas Sí/No (mínimo 8 respondidas)"
+    }
+  ],
+  "controles": [
+    {
+      "clave": "renamu_municipalidades",
+      "descripcion": "Municipalidades en RENAMU (Tipomuni 1 y 2)",
+      "referencia_documento": 1874,
+      "esperado": 1874,
+      "tolerancia": 0
+    },
+    {
+      "clave": "renamu_con_categoria",
+      "descripcion": "Municipalidades RENAMU con categoría A-G",
+      "referencia_documento": 1799,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_A",
+      "descripcion": "Municipalidades categoría A",
+      "referencia_documento": 74,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_B",
+      "descripcion": "Municipalidades categoría B",
+      "referencia_documento": 122,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_C",
+      "descripcion": "Municipalidades categoría C",
+      "referencia_documento": 42,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_D",
+      "descripcion": "Municipalidades categoría D",
+      "referencia_documento": 129,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_E",
+      "descripcion": "Municipalidades categoría E",
+      "referencia_documento": 378,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_F",
+      "descripcion": "Municipalidades categoría F",
+      "referencia_documento": 485,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "n_cat_G",
+      "descripcion": "Municipalidades categoría G",
+      "referencia_documento": 569,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "siaf_2025_ejecucion",
+      "descripcion": "SIAF 2025: ejecución nacional (recaudado / PIM)",
+      "referencia_documento": 1.068,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "siaf_2025_pia_mm",
+      "descripcion": "SIAF 2025: PIA (millones de soles)",
+      "referencia_documento": 28440,
+      "esperado": null,
+      "tolerancia": 150
+    },
+    {
+      "clave": "siaf_2025_pim_mm",
+      "descripcion": "SIAF 2025: PIM (millones de soles)",
+      "referencia_documento": 43230,
+      "esperado": null,
+      "tolerancia": 150
+    },
+    {
+      "clave": "siaf_2025_rec_mm",
+      "descripcion": "SIAF 2025: recaudado (millones de soles)",
+      "referencia_documento": 46170,
+      "esperado": null,
+      "tolerancia": 150
+    },
+    {
+      "clave": "siaf_2022_ejecucion",
+      "descripcion": "SIAF 2022: ejecución nacional",
+      "referencia_documento": 0.989,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i35_2021_n",
+      "descripcion": "3.5 en 2021: municipalidades válidas",
+      "referencia_documento": 466,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "i35_2021_mediana",
+      "descripcion": "3.5 en 2021: mediana de cobranza",
+      "referencia_documento": 0.483,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i36_2021_n",
+      "descripcion": "3.6 en 2021: municipalidades válidas",
+      "referencia_documento": 611,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "i36_2021_mediana",
+      "descripcion": "3.6 en 2021: mediana",
+      "referencia_documento": 0.039,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i36_2021_agregado",
+      "descripcion": "3.6 en 2021: agregado",
+      "referencia_documento": 0.13,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i37_2021_n",
+      "descripcion": "3.7 en 2021: municipalidades válidas",
+      "referencia_documento": 528,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "i37_2021_mediana",
+      "descripcion": "3.7 en 2021: mediana (S/ por trabajador)",
+      "referencia_documento": 99681,
+      "esperado": null,
+      "tolerancia": 5
+    },
+    {
+      "clave": "i39_entidades_sismepre",
+      "descripcion": "3.9: entidades con subíndice SISMEPRE",
+      "referencia_documento": 406,
+      "esperado": null,
+      "tolerancia": 0
+    },
+    {
+      "clave": "i38_2021_bajo",
+      "descripcion": "3.8 en 2021: cobranza mediana, nivel bajo",
+      "referencia_documento": 0.422,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i38_2021_medio",
+      "descripcion": "3.8 en 2021: cobranza mediana, nivel medio",
+      "referencia_documento": 0.454,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i38_2021_alto",
+      "descripcion": "3.8 en 2021: cobranza mediana, nivel alto",
+      "referencia_documento": 0.53,
+      "esperado": null,
+      "tolerancia": 0.002
+    },
+    {
+      "clave": "i38_2021_rho",
+      "descripcion": "3.8 en 2021: correlación de rangos",
+      "referencia_documento": 0.05,
+      "esperado": null,
+      "tolerancia": 0.01
+    }
+  ],
+  "nota_controles": "referencia_documento = cifra del documento del equipo (calculada fuera del pipeline, no reproducible). La verificación real la hace tests/verificar_cifras.py: recalcula las cifras desde los CSV originales con pandas y las compara con gold y con los dashboards."
+}

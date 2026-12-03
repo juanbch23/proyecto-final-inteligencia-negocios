@@ -1,0 +1,6 @@
+# Copia este archivo en Windows como C:\Users\<tu_usuario>\.wslconfig y reinicia con: wsl --shutdown
+# Los CSV del SIAF pesan ~3,4 GB; Spark necesita memoria.
+[wsl2]
+memory=10GB
+processors=6
+swap=8GB

@@ -1,0 +1,17 @@
+services:
+  recaudacion-municipal:
+    image: jupyter/pyspark-notebook:4d70cf8da953
+    container_name: recaudacion-municipal
+    working_dir: /home/jovyan
+    ports:
+      - "3051:3050"
+      - "8888:8888"
+      - "4041:4040"
+    environment:
+      - JUPYTER_TOKEN=desarrollo
+      - JUPYTER_RUNTIME_DIR=/tmp/jupyter_runtime
+      # src del proyecto + PySpark de la imagen (sin esto 'python script.py' no encuentra pyspark)
+      - PYTHONPATH=/home/jovyan/src:/usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.7-src.zip
+      - RM_SPARK_MEM=5g
+    volumes:
+      - ./:/home/jovyan

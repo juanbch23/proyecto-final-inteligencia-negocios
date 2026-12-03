@@ -1,0 +1,988 @@
+{
+ "anio": 2022,
+ "categorias": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "TOTAL"
+ ],
+ "practicas": [
+  {
+   "fuente": "RENAMU",
+   "practica": "pago_linea",
+   "etiqueta": "Pago en línea por la web",
+   "por_cat": {
+    "F": {
+     "n": 490,
+     "n_si": 2,
+     "pct_si": 0.004082
+    },
+    "E": {
+     "n": 379,
+     "n_si": 2,
+     "pct_si": 0.005277
+    },
+    "C": {
+     "n": 42,
+     "n_si": 30,
+     "pct_si": 0.714286
+    },
+    "B": {
+     "n": 122,
+     "n_si": 0,
+     "pct_si": 0.0
+    },
+    "A": {
+     "n": 74,
+     "n_si": 5,
+     "pct_si": 0.067568
+    },
+    "D": {
+     "n": 129,
+     "n_si": 12,
+     "pct_si": 0.093023
+    },
+    "G": {
+     "n": 592,
+     "n_si": 0,
+     "pct_si": 0.0
+    },
+    "TOTAL": {
+     "n": 1828,
+     "n_si": 51,
+     "pct_si": 0.027899
+    }
+   }
+  },
+  {
+   "fuente": "RENAMU",
+   "practica": "personal_exclusivo",
+   "etiqueta": "Personal exclusivo en tributos",
+   "por_cat": {
+    "B": {
+     "n": 122,
+     "n_si": 115,
+     "pct_si": 0.942623
+    },
+    "G": {
+     "n": 592,
+     "n_si": 301,
+     "pct_si": 0.508446
+    },
+    "F": {
+     "n": 490,
+     "n_si": 274,
+     "pct_si": 0.559184
+    },
+    "C": {
+     "n": 42,
+     "n_si": 42,
+     "pct_si": 1.0
+    },
+    "A": {
+     "n": 74,
+     "n_si": 74,
+     "pct_si": 1.0
+    },
+    "E": {
+     "n": 379,
+     "n_si": 239,
+     "pct_si": 0.630607
+    },
+    "D": {
+     "n": 129,
+     "n_si": 125,
+     "pct_si": 0.968992
+    },
+    "TOTAL": {
+     "n": 1828,
+     "n_si": 1170,
+     "pct_si": 0.640044
+    }
+   }
+  },
+  {
+   "fuente": "RENAMU",
+   "practica": "tiene_sist_renta",
+   "etiqueta": "Sistema de renta y administración tributaria",
+   "por_cat": {
+    "D": {
+     "n": 129,
+     "n_si": 112,
+     "pct_si": 0.868217
+    },
+    "B": {
+     "n": 122,
+     "n_si": 84,
+     "pct_si": 0.688525
+    },
+    "E": {
+     "n": 379,
+     "n_si": 189,
+     "pct_si": 0.498681
+    },
+    "A": {
+     "n": 74,
+     "n_si": 60,
+     "pct_si": 0.810811
+    },
+    "G": {
+     "n": 592,
+     "n_si": 164,
+     "pct_si": 0.277027
+    },
+    "F": {
+     "n": 490,
+     "n_si": 192,
+     "pct_si": 0.391837
+    },
+    "C": {
+     "n": 42,
+     "n_si": 40,
+     "pct_si": 0.952381
+    },
+    "TOTAL": {
+     "n": 1828,
+     "n_si": 841,
+     "pct_si": 0.460066
+    }
+   }
+  },
+  {
+   "fuente": "RENAMU",
+   "practica": "usa_srtm",
+   "etiqueta": "Usa el SRTM (registro tributario)",
+   "por_cat": {
+    "C": {
+     "n": 42,
+     "n_si": 3,
+     "pct_si": 0.071429
+    },
+    "E": {
+     "n": 379,
+     "n_si": 55,
+     "pct_si": 0.145119
+    },
+    "B": {
+     "n": 122,
+     "n_si": 32,
+     "pct_si": 0.262295
+    },
+    "F": {
+     "n": 490,
+     "n_si": 53,
+     "pct_si": 0.108163
+    },
+    "G": {
+     "n": 592,
+     "n_si": 58,
+     "pct_si": 0.097973
+    },
+    "D": {
+     "n": 129,
+     "n_si": 28,
+     "pct_si": 0.217054
+    },
+    "A": {
+     "n": 74,
+     "n_si": 25,
+     "pct_si": 0.337838
+    },
+    "TOTAL": {
+     "n": 1828,
+     "n_si": 254,
+     "pct_si": 0.13895
+    }
+   }
+  },
+  {
+   "fuente": "RENAMU",
+   "practica": "area_coactiva",
+   "etiqueta": "Área de ejecución coactiva",
+   "por_cat": {
+    "F": {
+     "n": 490,
+     "n_si": 37,
+     "pct_si": 0.07551
+    },
+    "C": {
+     "n": 42,
+     "n_si": 42,
+     "pct_si": 1.0
+    },
+    "A": {
+     "n": 74,
+     "n_si": 71,
+     "pct_si": 0.959459
+    },
+    "G": {
+     "n": 592,
+     "n_si": 50,
+     "pct_si": 0.084459
+    },
+    "B": {
+     "n": 122,
+     "n_si": 61,
+     "pct_si": 0.5
+    },
+    "E": {
+     "n": 379,
+     "n_si": 50,
+     "pct_si": 0.131926
+    },
+    "D": {
+     "n": 129,
+     "n_si": 100,
+     "pct_si": 0.775194
+    },
+    "TOTAL": {
+     "n": 1828,
+     "n_si": 411,
+     "pct_si": 0.224836
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "estrategia_cobranza",
+   "etiqueta": "Estrategia de cobranza",
+   "por_cat": {
+    "E": {
+     "n": 133,
+     "n_si": 72,
+     "pct_si": 0.541353
+    },
+    "B": {
+     "n": 68,
+     "n_si": 47,
+     "pct_si": 0.691176
+    },
+    "A": {
+     "n": 67,
+     "n_si": 60,
+     "pct_si": 0.895522
+    },
+    "D": {
+     "n": 101,
+     "n_si": 86,
+     "pct_si": 0.851485
+    },
+    "C": {
+     "n": 37,
+     "n_si": 36,
+     "pct_si": 0.972973
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 301,
+     "pct_si": 0.741379
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "fraccionamiento",
+   "etiqueta": "Fraccionamiento de deuda",
+   "por_cat": {
+    "C": {
+     "n": 37,
+     "n_si": 33,
+     "pct_si": 0.891892
+    },
+    "E": {
+     "n": 133,
+     "n_si": 33,
+     "pct_si": 0.24812
+    },
+    "A": {
+     "n": 67,
+     "n_si": 46,
+     "pct_si": 0.686567
+    },
+    "B": {
+     "n": 68,
+     "n_si": 20,
+     "pct_si": 0.294118
+    },
+    "D": {
+     "n": 101,
+     "n_si": 53,
+     "pct_si": 0.524752
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 185,
+     "pct_si": 0.455665
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "indicador_morosidad",
+   "etiqueta": "Indicador de morosidad",
+   "por_cat": {
+    "C": {
+     "n": 37,
+     "n_si": 35,
+     "pct_si": 0.945946
+    },
+    "A": {
+     "n": 67,
+     "n_si": 49,
+     "pct_si": 0.731343
+    },
+    "E": {
+     "n": 133,
+     "n_si": 23,
+     "pct_si": 0.172932
+    },
+    "D": {
+     "n": 101,
+     "n_si": 54,
+     "pct_si": 0.534653
+    },
+    "B": {
+     "n": 68,
+     "n_si": 27,
+     "pct_si": 0.397059
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 188,
+     "pct_si": 0.463054
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "proc_calculo_deuda",
+   "etiqueta": "Procedimiento: cálculo de la deuda",
+   "por_cat": {
+    "C": {
+     "n": 37,
+     "n_si": 23,
+     "pct_si": 0.621622
+    },
+    "B": {
+     "n": 68,
+     "n_si": 35,
+     "pct_si": 0.514706
+    },
+    "E": {
+     "n": 133,
+     "n_si": 62,
+     "pct_si": 0.466165
+    },
+    "D": {
+     "n": 101,
+     "n_si": 51,
+     "pct_si": 0.50495
+    },
+    "A": {
+     "n": 67,
+     "n_si": 39,
+     "pct_si": 0.58209
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 210,
+     "pct_si": 0.517241
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "proc_declaracion_jurada",
+   "etiqueta": "Procedimiento: declaración jurada",
+   "por_cat": {
+    "B": {
+     "n": 68,
+     "n_si": 42,
+     "pct_si": 0.617647
+    },
+    "E": {
+     "n": 133,
+     "n_si": 59,
+     "pct_si": 0.443609
+    },
+    "C": {
+     "n": 37,
+     "n_si": 27,
+     "pct_si": 0.72973
+    },
+    "A": {
+     "n": 67,
+     "n_si": 43,
+     "pct_si": 0.641791
+    },
+    "D": {
+     "n": 101,
+     "n_si": 48,
+     "pct_si": 0.475248
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 219,
+     "pct_si": 0.539409
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "proc_fiscalizacion",
+   "etiqueta": "Procedimiento: fiscalización",
+   "por_cat": {
+    "B": {
+     "n": 68,
+     "n_si": 20,
+     "pct_si": 0.294118
+    },
+    "D": {
+     "n": 101,
+     "n_si": 44,
+     "pct_si": 0.435644
+    },
+    "E": {
+     "n": 133,
+     "n_si": 23,
+     "pct_si": 0.172932
+    },
+    "A": {
+     "n": 67,
+     "n_si": 40,
+     "pct_si": 0.597015
+    },
+    "C": {
+     "n": 37,
+     "n_si": 20,
+     "pct_si": 0.540541
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 147,
+     "pct_si": 0.362069
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "proc_registro_contribuyentes",
+   "etiqueta": "Procedimiento: registro de contribuyentes",
+   "por_cat": {
+    "C": {
+     "n": 37,
+     "n_si": 24,
+     "pct_si": 0.648649
+    },
+    "D": {
+     "n": 101,
+     "n_si": 55,
+     "pct_si": 0.544554
+    },
+    "A": {
+     "n": 67,
+     "n_si": 41,
+     "pct_si": 0.61194
+    },
+    "E": {
+     "n": 133,
+     "n_si": 63,
+     "pct_si": 0.473684
+    },
+    "B": {
+     "n": 68,
+     "n_si": 43,
+     "pct_si": 0.632353
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 226,
+     "pct_si": 0.55665
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "proc_registro_predios",
+   "etiqueta": "Procedimiento: registro de predios",
+   "por_cat": {
+    "B": {
+     "n": 68,
+     "n_si": 39,
+     "pct_si": 0.573529
+    },
+    "E": {
+     "n": 133,
+     "n_si": 55,
+     "pct_si": 0.413534
+    },
+    "D": {
+     "n": 101,
+     "n_si": 51,
+     "pct_si": 0.50495
+    },
+    "C": {
+     "n": 37,
+     "n_si": 25,
+     "pct_si": 0.675676
+    },
+    "A": {
+     "n": 67,
+     "n_si": 42,
+     "pct_si": 0.626866
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 212,
+     "pct_si": 0.522167
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "uso_catastro",
+   "etiqueta": "Uso del catastro",
+   "por_cat": {
+    "E": {
+     "n": 133,
+     "n_si": 54,
+     "pct_si": 0.406015
+    },
+    "D": {
+     "n": 101,
+     "n_si": 44,
+     "pct_si": 0.435644
+    },
+    "A": {
+     "n": 67,
+     "n_si": 33,
+     "pct_si": 0.492537
+    },
+    "B": {
+     "n": 68,
+     "n_si": 33,
+     "pct_si": 0.485294
+    },
+    "C": {
+     "n": 37,
+     "n_si": 15,
+     "pct_si": 0.405405
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 179,
+     "pct_si": 0.440887
+    }
+   }
+  },
+  {
+   "fuente": "SISMEPRE",
+   "practica": "area_coactiva",
+   "etiqueta": "Área de ejecución coactiva",
+   "por_cat": {
+    "E": {
+     "n": 133,
+     "n_si": 25,
+     "pct_si": 0.18797
+    },
+    "B": {
+     "n": 68,
+     "n_si": 27,
+     "pct_si": 0.397059
+    },
+    "A": {
+     "n": 67,
+     "n_si": 64,
+     "pct_si": 0.955224
+    },
+    "C": {
+     "n": 37,
+     "n_si": 37,
+     "pct_si": 1.0
+    },
+    "D": {
+     "n": 101,
+     "n_si": 74,
+     "pct_si": 0.732673
+    },
+    "TOTAL": {
+     "n": 406,
+     "n_si": 227,
+     "pct_si": 0.559113
+    }
+   }
+  }
+ ],
+ "indices": {
+  "3.9": {
+   "A": {
+    "n": 74,
+    "A": 0.7,
+    "p10": 0.45,
+    "p25": 0.55,
+    "p75": 0.75,
+    "p90": 0.8,
+    "P": 0.75,
+    "C": 0.725,
+    "agregado": null,
+    "latencia": 0.034483,
+    "pct_verde": 0.364865,
+    "pct_ambar": 0.148649,
+    "pct_rojo": 0.486486
+   },
+   "B": {
+    "n": 122,
+    "A": 0.5,
+    "p10": 0.2,
+    "p25": 0.3625,
+    "p75": 0.6,
+    "p90": 0.7,
+    "P": 0.6,
+    "C": 0.55,
+    "agregado": null,
+    "latencia": 0.090909,
+    "pct_verde": 0.442623,
+    "pct_ambar": 0.065574,
+    "pct_rojo": 0.491803
+   },
+   "C": {
+    "n": 42,
+    "A": 0.775,
+    "p10": 0.55,
+    "p25": 0.6125,
+    "p75": 0.85,
+    "p90": 0.9,
+    "P": 0.85,
+    "C": 0.8125,
+    "agregado": null,
+    "latencia": 0.046154,
+    "pct_verde": 0.357143,
+    "pct_ambar": 0.214286,
+    "pct_rojo": 0.428571
+   },
+   "D": {
+    "n": 129,
+    "A": 0.6,
+    "p10": 0.35,
+    "p25": 0.45,
+    "p75": 0.7,
+    "p90": 0.8,
+    "P": 0.7,
+    "C": 0.65,
+    "agregado": null,
+    "latencia": 0.076923,
+    "pct_verde": 0.364341,
+    "pct_ambar": 0.170543,
+    "pct_rojo": 0.465116
+   },
+   "E": {
+    "n": 379,
+    "A": 0.25,
+    "p10": 0.0,
+    "p25": 0.15,
+    "p75": 0.4,
+    "p90": 0.6,
+    "P": 0.4,
+    "C": 0.325,
+    "agregado": null,
+    "latencia": 0.230769,
+    "pct_verde": 0.427441,
+    "pct_ambar": 0.034301,
+    "pct_rojo": 0.538259
+   },
+   "F": {
+    "n": 490,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p75": 0.4,
+    "p90": 0.4,
+    "P": 0.4,
+    "C": 0.3,
+    "agregado": null,
+    "latencia": 0.333333,
+    "pct_verde": 0.365306,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.634694
+   },
+   "G": {
+    "n": 592,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p75": 0.4,
+    "p90": 0.4,
+    "P": 0.4,
+    "C": 0.3,
+    "agregado": null,
+    "latencia": 0.333333,
+    "pct_verde": 0.283784,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.716216
+   },
+   "TOTAL": {
+    "n": 1828,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p75": 0.4,
+    "p90": 0.6,
+    "P": 0.4,
+    "C": null,
+    "agregado": null,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   }
+  },
+  "3.9a": {
+   "A": {
+    "n": 74,
+    "A": 0.6,
+    "p10": 0.4,
+    "p25": 0.6,
+    "p75": 0.8,
+    "p90": 0.8,
+    "P": 0.8,
+    "C": 0.7,
+    "agregado": 0.635135,
+    "latencia": 0.142857,
+    "pct_verde": 0.297297,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.702703
+   },
+   "B": {
+    "n": 122,
+    "A": 0.4,
+    "p10": 0.2,
+    "p25": 0.4,
+    "p75": 0.6,
+    "p90": 0.8,
+    "P": 0.6,
+    "C": 0.5,
+    "agregado": 0.478689,
+    "latencia": 0.2,
+    "pct_verde": 0.47541,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.52459
+   },
+   "C": {
+    "n": 42,
+    "A": 0.8,
+    "p10": 0.6,
+    "p25": 0.6,
+    "p75": 0.8,
+    "p90": 0.8,
+    "P": 0.8,
+    "C": 0.8,
+    "agregado": 0.747619,
+    "latencia": 0.0,
+    "pct_verde": 0.690476,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.309524
+   },
+   "D": {
+    "n": 129,
+    "A": 0.6,
+    "p10": 0.4,
+    "p25": 0.6,
+    "p75": 0.6,
+    "p90": 0.8,
+    "P": 0.6,
+    "C": 0.6,
+    "agregado": 0.584496,
+    "latencia": 0.0,
+    "pct_verde": 0.75969,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.24031
+   },
+   "E": {
+    "n": 379,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.1,
+    "p75": 0.4,
+    "p90": 0.6,
+    "P": 0.4,
+    "C": 0.3,
+    "agregado": 0.282322,
+    "latencia": 0.333333,
+    "pct_verde": 0.480211,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.519789
+   },
+   "F": {
+    "n": 490,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p75": 0.4,
+    "p90": 0.4,
+    "P": 0.4,
+    "C": 0.3,
+    "agregado": 0.227755,
+    "latencia": 0.333333,
+    "pct_verde": 0.365306,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.634694
+   },
+   "G": {
+    "n": 592,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p75": 0.4,
+    "p90": 0.4,
+    "P": 0.4,
+    "C": 0.3,
+    "agregado": 0.193581,
+    "latencia": 0.333333,
+    "pct_verde": 0.283784,
+    "pct_ambar": 0.0,
+    "pct_rojo": 0.716216
+   },
+   "TOTAL": {
+    "n": 1828,
+    "A": 0.2,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p75": 0.4,
+    "p90": 0.6,
+    "P": 0.4,
+    "C": null,
+    "agregado": 0.298359,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   }
+  },
+  "3.9b": {
+   "A": {
+    "n": 67,
+    "A": 0.8,
+    "p10": 0.3,
+    "p25": 0.4,
+    "p75": 0.9,
+    "p90": 1.0,
+    "P": 0.9,
+    "C": null,
+    "agregado": 0.68209,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "B": {
+    "n": 68,
+    "A": 0.5,
+    "p10": 0.1,
+    "p25": 0.3,
+    "p75": 0.7,
+    "p90": 0.9,
+    "P": 0.7,
+    "C": null,
+    "agregado": 0.489706,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "C": {
+    "n": 37,
+    "A": 0.8,
+    "p10": 0.46,
+    "p25": 0.5,
+    "p75": 0.9,
+    "p90": 1.0,
+    "P": 0.9,
+    "C": null,
+    "agregado": 0.743243,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "D": {
+    "n": 101,
+    "A": 0.6,
+    "p10": 0.2,
+    "p25": 0.3,
+    "p75": 0.8,
+    "p90": 0.9,
+    "P": 0.8,
+    "C": null,
+    "agregado": 0.554455,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "E": {
+    "n": 133,
+    "A": 0.3,
+    "p10": 0.0,
+    "p25": 0.1,
+    "p75": 0.5,
+    "p90": 0.8,
+    "P": 0.5,
+    "C": null,
+    "agregado": 0.352632,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "F": {
+    "n": 0,
+    "A": null,
+    "p10": null,
+    "p25": null,
+    "p75": null,
+    "p90": null,
+    "P": null,
+    "C": null,
+    "agregado": null,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "G": {
+    "n": 0,
+    "A": null,
+    "p10": null,
+    "p25": null,
+    "p75": null,
+    "p90": null,
+    "P": null,
+    "C": null,
+    "agregado": null,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   },
+   "TOTAL": {
+    "n": 406,
+    "A": 0.5,
+    "p10": 0.1,
+    "p25": 0.3,
+    "p75": 0.8,
+    "p90": 0.9,
+    "P": 0.8,
+    "C": null,
+    "agregado": 0.515764,
+    "latencia": null,
+    "pct_verde": null,
+    "pct_ambar": null,
+    "pct_rojo": null
+   }
+  }
+ }
+}

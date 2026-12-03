@@ -1,0 +1,6 @@
+id_ejecucion,inicio,fin,segundos,fuentes,archivos_descubiertos,descargados,actualizados,sin_cambios,manuales_ok,errores,gb_descargados,resultado
+20261202_205914,2026-12-02T20:59:14,2026-12-02T21:14:20,905.2,siaf sismepre renamu,29,0,3,26,2,0,0.866,OK
+20261203_025215,2026-12-03T02:52:15,2026-12-03T02:52:22,7.0,siaf sismepre renamu,27,0,0,0,0,1,0.0,SOLO_DESCUBRIMIENTO
+20261203_025333,2026-12-03T02:53:33,2026-12-03T02:53:39,5.9,siaf sismepre renamu,29,0,0,0,0,0,0.0,SOLO_DESCUBRIMIENTO
+20261202_215339,2026-12-02T21:53:39,2026-12-02T21:53:45,6.1,siaf sismepre renamu,29,0,0,0,0,0,0.0,SOLO_DESCUBRIMIENTO
+20261203_025353,2026-12-03T02:53:53,2026-12-03T02:54:00,7.6,siaf sismepre renamu,29,0,0,29,2,0,0.0,OK

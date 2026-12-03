@@ -1,0 +1,35 @@
+# --- Datos: se regeneran con ejecutar_todo.ps1 (el job de ingesta descarga data/raw) ---
+data/raw/**
+!data/raw/
+!data/raw/categorias/
+!data/raw/categorias/CategoriasMunicipalidades.csv
+!data/raw/siaf/
+!data/raw/siaf/Ingreso_Recaudado_Diccionario.csv
+data/bronze/
+data/silver/
+data/quarantine/
+data/audit/**
+!data/audit/
+!data/audit/verificacion_cifras.csv
+!data/audit/ingesta/
+!data/audit/ingesta/*.csv
+# data/gold SÍ se sube (≈6 MB, Parquet): se puede abrir en Power BI sin correr nada
+!data/*/.gitkeep
+
+# --- Archivos del contenedor (home de jovyan = carpeta del proyecto) ---
+.bash_history
+.cache/
+.config/
+.ipython/
+.jupyter/
+.local/
+.npm/
+.conda/
+logs/
+
+# --- Varios ---
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+spark-warehouse/
+notebooks/dashboards/_antiguos_no_usar/
