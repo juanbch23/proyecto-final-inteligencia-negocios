@@ -100,7 +100,7 @@ COL_CALC = {
                    'CONTAINSSTRING(dq_checks[objeto], "renamu"), "RENAMU", "Otros")')],
     "dim_municipalidad": [("origen_categoria", "string",
                            'SWITCH(dim_municipalidad[fuente_categoria], "SISMEPRE", "SISMEPRE (CLASIFICACION)", '
-                           '"CSV_PROFESOR", "CSV del profesor (por nombre)", "SISMEPRE_2019_2023", "SISMEPRE 2019–2023", '
+                           '"CSV_PROFESOR", "Catálogo CSV (por nombre)", "SISMEPRE_2019_2023", "SISMEPRE 2019–2023", '
                            '"SIN", "Sin categoría", dim_municipalidad[fuente_categoria])')],
 }
 

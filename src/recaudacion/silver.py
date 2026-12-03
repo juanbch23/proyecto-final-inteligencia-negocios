@@ -6,7 +6,7 @@ Reglas (documento de indicadores, sección 2.2):
 - RENAMU: solo Tipomuni 1 y 2; blancos -> NULL; coma decimal -> punto.
 - SISMEPRE: formularios 3A (emisión, mes 13) y 3B (recaudación: suma de 12 meses si existen o año en curso;
   si no, mes 13); si una estadística está en varias aplicaciones se usa la más reciente.
-- Categoría A-G: SISMEPRE (>= 2024) -> CSV del profesor emparejado por nombre -> SISMEPRE 2019-2023 -> SIN.
+- Categoría A-G: SISMEPRE (>= 2024) -> catálogo de categorías CSV emparejado por nombre -> SISMEPRE 2019-2023 -> SIN.
 
 Lo excluido por regla se cuenta (filas_excluidas); lo inválido va a data/quarantine (filas_rechazadas).
 """
@@ -497,7 +497,7 @@ def silver_sismepre(spark, aud: Auditor) -> None:
 def _asignar_categoria(spark, aud: Auditor, obj: str, puente):
     """Categoría A-G por SEC_EJEC, en este orden de prioridad:
        1) SISMEPRE, aplicación más reciente >= 2024 (fuente oficial de la meta)
-       2) CSV de categorías del profesor (solo trae NOMBRE: se empareja con el nombre del SIAF,
+       2) Catálogo de categorías CSV (solo trae NOMBRE: se empareja con el nombre del SIAF,
           ver categorias_csv.py; los homónimos se resuelven por posición en el archivo)
        3) SISMEPRE 2019-2023 (entidades que ya no reportan)   4) SIN
     """

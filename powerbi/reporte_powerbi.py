@@ -622,7 +622,7 @@ def d6():
             colores_cat={"OK": "#3DA35D", "INFO": "#A0AEC0", "ALERTA": NARANJA, "ERROR": ROJO_K}, precision=0,
             orden_medida="D6 Controles", etiquetas=False)
     pg.visuales[-1]["visual"]["objects"]["totals"] = props({"show": lit(True), "fontSize": lit(10)})
-    a = panel_ppt(pg, "g2", 1, "Fuente de la categoría de cada municipalidad", "Dos rutas: CLASIFICACION de SISMEPRE y CSV por nombre.")
+    a = panel_ppt(pg, "g2", 1, "Fuente de la categoría de cada municipalidad", "Dos rutas: CLASIFICACION de SISMEPRE y catálogo CSV por nombre.")
     barras(pg, "g2", a, "dim_municipalidad[origen_categoria]", "D6 Municipalidades por origen", "Municipalidades", color=TEAL,
            tipo="clusteredBarChart", orden_medida="D6 Municipalidades por origen")
     a = panel_ppt(pg, "g3", 2, "Municipalidades por categoría (RENAMU)", "[D6 Txt C]")

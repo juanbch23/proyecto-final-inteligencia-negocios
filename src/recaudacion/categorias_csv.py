@@ -1,4 +1,4 @@
-"""Emparejamiento del CSV de categorías del profesor con las municipalidades del SIAF.
+"""Emparejamiento del catálogo de categorías (CSV) con las municipalidades del SIAF.
 
 El CSV solo trae NOMBRE + CATEGORÍA (sin código). Los problemas que resuelve:
   - formato abreviado "M. D." / "M. P." frente a "MUNICIPALIDAD DISTRITAL / PROVINCIAL DE"

@@ -6,7 +6,7 @@ Qué hace, en orden:
        - SIAF y SISMEPRE (MEF): sondeo del servidor de archivos del MEF (años y tablas).
   2. DESCARGA de forma controlada cada archivo a data/raw/<fuente>/ (si no cambió, no lo baja):
        archivo temporal .part, reintentos, verificación de tamaño, huella sha256.
-  3. VERIFICA las fuentes manuales (diccionario SIAF y CSV de categorías del profesor).
+  3. VERIFICA las fuentes manuales (diccionario SIAF y catálogo de categorías CSV).
   4. AUDITA todo:
        - data/audit/ingesta/auditoria_carga.csv       una fila por archivo
        - data/audit/ingesta/auditoria_ejecuciones.csv una fila por corrida del job

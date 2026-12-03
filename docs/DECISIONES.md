@@ -5,7 +5,7 @@
 | Problema encontrado | Causa | Corrección |
 |---|---|---|
 | Los dashboards 3–6 mostraban cifras que no cuadraban (0,5 % en vez de 47 %, n = 959 en A, KPI fijos, selectores que no hacían nada) | Los scripts `armar_dashboard_X_html.py` **adivinaban** columnas (buscaban `indicador` y la columna se llama `indicador_id`, así que mezclaban los 16 indicadores) y, si no encontraban una tabla, dibujaban **datos de respaldo escritos a mano o aleatorios** | Nuevo `notebooks/dashboards/generar_dashboards.py` + `src/recaudacion/dash_datos.py`: tablas y columnas fijas de gold, sin respaldo. Si falta una tabla, falla |
-| Solo 1.437 de 1.874 municipalidades con categoría (F = 336, G = 356) | Solo se usaba la categoría de SISMEPRE (solo trae municipalidades con meta predial) | Se completa con el CSV del profesor emparejado por nombre (`src/recaudacion/categorias_csv.py`) |
+| Solo 1.437 de 1.874 municipalidades con categoría (F = 336, G = 356) | Solo se usaba la categoría de SISMEPRE (solo trae municipalidades con meta predial) | Se completa con el catálogo de categorías CSV (`CategoriasMunicipalidades.csv`) emparejado por nombre (`src/recaudacion/categorias_csv.py`) |
 | No había job de ingesta (los CSV se copiaban a mano) | – | `ingesta/job_ingesta_bronce.py`: scraping (RENAMU), sondeo del servidor del MEF (SIAF, SISMEPRE), descarga controlada y auditoría por archivo |
 | Solo 2020–2026 | – | 2009 hasta el año actual (lo pidió el profesor) |
 | 3.8 con cortes fijos y no terciles | `nivel` usaba umbrales 0,30 / 0,60 | Terciles reales del índice 3.9 (3 grupos de igual tamaño), por categoría y en A–E |
@@ -18,7 +18,7 @@
 2. **SIAF:** NIVEL_GOBIERNO = M sin mancomunidades; 2025 y 2026 = archivo Diario. 3.1 = recaudado / PIM con todas las genéricas (3.1b sin las genéricas 8 y 9).
 3. **Categoría A–G** (por SEC_EJEC), en este orden:
    1. SISMEPRE `rentas_entidad_estado.CLASIFICACION`, aplicación más reciente **≥ 2024** (esquema vigente).
-   2. CSV del profesor (solo trae nombre): emparejado con el nombre del SIAF → nombre exacto normalizado (M. D./M. P., tildes, abreviaturas STGO./STA./MRC., números), luego nombre parcial, y los homónimos (SANTA ROSA ×10) por **posición** (el archivo está en bloques ordenados por ubigeo). Se descartan los que dos filas reclaman a la vez.
+   2. Catálogo de categorías CSV (solo trae nombre): emparejado con el nombre del SIAF → nombre exacto normalizado (M. D./M. P., tildes, abreviaturas STGO./STA./MRC., números), luego nombre parcial, y los homónimos (SANTA ROSA ×10) por **posición** (el archivo está en bloques ordenados por ubigeo). Se descartan los que dos filas reclaman a la vez.
    3. SISMEPRE 2019–2023 (entidades que ya no reportan).
    4. SIN.
    Validación: donde hay SISMEPRE y CSV a la vez, coinciden en ~99,7 % (`dq_checks: csv_vs_sismepre_misma_categoria`).

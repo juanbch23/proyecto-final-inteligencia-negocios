@@ -121,7 +121,7 @@ table dim_municipalidad
 
 		annotation SummarizationSetBy = User
 
-	column origen_categoria = SWITCH(dim_municipalidad[fuente_categoria], "SISMEPRE", "SISMEPRE (CLASIFICACION)", "CSV_PROFESOR", "CSV del profesor (por nombre)", "SISMEPRE_2019_2023", "SISMEPRE 2019–2023", "SIN", "Sin categoría", dim_municipalidad[fuente_categoria])
+	column origen_categoria = SWITCH(dim_municipalidad[fuente_categoria], "SISMEPRE", "SISMEPRE (CLASIFICACION)", "CSV_PROFESOR", "Catálogo CSV (por nombre)", "SISMEPRE_2019_2023", "SISMEPRE 2019–2023", "SIN", "Sin categoría", dim_municipalidad[fuente_categoria])
 		dataType: string
 		lineageTag: 953be7c9-a571-5783-8bff-e0a4f01a7106
 		summarizeBy: none

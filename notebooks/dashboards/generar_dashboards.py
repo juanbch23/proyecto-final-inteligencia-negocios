@@ -270,7 +270,7 @@ def d6(datos):
                '<span class="meta">Filtra el cruce SISMEPRE–SIAF, el origen de la categoría y resalta la categoría en el gráfico de municipalidades</span>')
     cuerpo = """<div class="grid3">
 <div class="card"><h3>Controles de calidad por fuente (último estado de cada control)</h3><div id="g1"></div><div class="nota" id="n1"></div></div>
-<div class="card"><h3>Fuente de la categoría de cada municipalidad</h3><div id="g2"></div><div class="nota">Dos rutas: CLASIFICACION de SISMEPRE y CSV del profesor emparejado por nombre.</div></div>
+<div class="card"><h3>Fuente de la categoría de cada municipalidad</h3><div id="g2"></div><div class="nota">Dos rutas: CLASIFICACION de SISMEPRE y catálogo de categorías CSV emparejado por nombre.</div></div>
 <div class="card"><h3>Municipalidades por categoría (RENAMU)</h3><div id="g3"></div><div class="nota" id="n3"></div></div></div>
 <div class="grid">
 <div class="card full"><h3>Consistencia del predial SIAF / SISMEPRE por año</h3><div id="g4"></div><div class="nota" id="nc"></div></div>
@@ -280,7 +280,7 @@ def d6(datos):
     js = """
 const CATS=['A','B','C','D','E','F','G'];
 opciones($('cat'),['TOTAL'].concat(CATS),['Todas (A–G)'].concat(CATS.map(c=>'Categoría '+c)),'TOTAL');
-const ORIGEN={SISMEPRE:'SISMEPRE (CLASIFICACION)',CSV_PROFESOR:'CSV del profesor (por nombre)',SISMEPRE_2019_2023:'SISMEPRE 2019–2023',SIN:'Sin categoría'};
+const ORIGEN={SISMEPRE:'SISMEPRE (CLASIFICACION)',CSV_PROFESOR:'Catálogo CSV (por nombre)',SISMEPRE_2019_2023:'SISMEPRE 2019–2023',SIN:'Sin categoría'};
 const EST={OK:'#1f7a4c',INFO:'#a0aec0',ALERTA:'#b7791f',ERROR:'#b83227'};
 function render(){const cb=D.cobertura,c=$('cat').value,cr=D.cruce_sismepre_siaf,q=D.calidad,ing=D.ingesta.ejecucion||{};
  const x=cr[c]||{n:0},sin=cb.por_categoria.SIN;

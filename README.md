@@ -9,7 +9,7 @@ municipal A–G (**2009 hasta el año actual**) y **6 dashboards** que leen solo
  MEF  SIAF Ingreso 2009–hoy  ─┐   ingesta/job_ingesta_bronce.py   bronze  copia fiel en Parquet + linaje
  MEF  SISMEPRE (7 tablas)    ─┼─► descubre → compara con lo   ─► silver  tipado, reglas, categoría A–G,  ─► gold  indicadores,  ─► 6 dashboards HTML
  INEI RENAMU 2022 (zip)      ─┘   que ya hay → descarga solo         conciliación por ubigeo                  metas, marts       (+ Parquet para Power BI)
- CSV de categorías (profesor)      lo nuevo → auditoría            data/audit (corridas, controles, archivos)  ·  data/quarantine (filas rechazadas)
+ Catálogo de categorías (CSV)      lo nuevo → auditoría            data/audit (corridas, controles, archivos)  ·  data/quarantine (filas rechazadas)
                                    data/raw/<fuente>/
 ```
 
@@ -32,7 +32,7 @@ cd proyecto-final-inteligencia-negocios
 ```
 Los CSV originales **no** están en el repositorio (pesan ~7,7 GB y GitHub no acepta archivos de más de
 100 MB). Los descarga el job de ingesta en el paso 2. Sí vienen en el repo las dos fuentes que no tienen
-enlace público: `data/raw/categorias/CategoriasMunicipalidades.csv` (del profesor) y
+enlace público: `data/raw/categorias/CategoriasMunicipalidades.csv` (catálogo de categorías del curso) y
 `data/raw/siaf/Ingreso_Recaudado_Diccionario.csv`.
 
 ### 2. Ejecutar todo con un comando
@@ -133,7 +133,7 @@ src/recaudacion/
   config.py esquemas.py      rutas, años automáticos, columnas esperadas
   bronze.py                  CSV → Parquet fiel + linaje + cuarentena
   silver.py                  tipado, reglas de negocio, categoría A–G, dimensión municipalidad
-  categorias_csv.py          emparejamiento por nombre del CSV de categorías del profesor
+  categorias_csv.py          emparejamiento por nombre del catálogo de categorías (CSV)
   gold.py                    indicadores 3.1–3.9, metas A/C/P, semáforo, marts, controles
   audit.py                   registro de auditoría (corridas, controles, archivos)
   dash_datos.py              lectura de gold para los dashboards (tablas y columnas fijas)
@@ -170,7 +170,7 @@ meta, semáforo) · `fact_indicador_resumen` (A, C, P, n, latencia por categorí
 
 ## Reglas principales (detalle en `docs/DECISIONES.md`)
 - **SIAF:** NIVEL_GOBIERNO = M sin mancomunidades; 2025 y 2026 con el archivo Diario.
-- **Categoría A–G:** SISMEPRE ≥ 2024 → CSV del profesor emparejado por nombre → SISMEPRE 2019–2023 → SIN.
+- **Categoría A–G:** SISMEPRE ≥ 2024 → catálogo de categorías CSV emparejado por nombre → SISMEPRE 2019–2023 → SIN.
   Donde hay las dos fuentes coinciden en 99,7 %.
 - **SISMEPRE predial:** emisión = mes 13 del 3A; recaudación = suma de los 12 meses del 3B (mes 13 si no
   están los 12). Las aplicaciones 2017–2019 (formulario 0) traen emisión y recaudación en una sola fila.

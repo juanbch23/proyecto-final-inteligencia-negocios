@@ -136,7 +136,7 @@ def bronze_sismepre(spark, aud: Auditor) -> None:
                          multilinea=opts["multilinea"], descartar=config.SISMEPRE["pii_columnas"])
 
 
-# ----------------------------------------------------------------------------- Categorías (CSV del profesor)
+# ----------------------------------------------------------------------------- Catálogo de categorías (CSV)
 def bronze_categorias(spark, aud: Auditor) -> None:
     path = config.RAW_CATEGORIAS / config.CATEGORIA_REGLA["archivo_csv"]
     if not path.exists():
