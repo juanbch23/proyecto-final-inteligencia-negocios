@@ -1,0 +1,4 @@
+Hasta el 02-12-2026 el contenedor Docker no tenía zona horaria (UTC). Las 12 corridas del pipeline
+registradas hasta esa fecha se pasaron a hora de Lima (UTC-5) en inicio_ts, fin_ts, ts y modificado.
+Los run_id se dejaron como estaban porque bronze/silver/gold los referencian en _run_id.
+Desde esa fecha compose.yml fija TZ=America/Lima.

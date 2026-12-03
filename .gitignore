@@ -11,6 +11,7 @@ data/quarantine/
 data/audit/**
 !data/audit/
 !data/audit/verificacion_cifras.csv
+!data/audit/NOTA_ZONA_HORARIA.txt
 !data/audit/ingesta/
 !data/audit/ingesta/*.csv
 !data/audit/ingesta_carga/
