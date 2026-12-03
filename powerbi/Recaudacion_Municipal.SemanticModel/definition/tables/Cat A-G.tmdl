@@ -1,0 +1,29 @@
+table 'Cat A-G'
+	lineageTag: 750fbc79-1684-5cbc-813c-528a68e4db2a
+
+	column categoria
+		dataType: string
+		lineageTag: 5bd9fe25-da55-5b21-b703-66095769e0a6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [categoria]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: ed25f6f0-ce8c-54ae-bcd0-b9df9c041a0e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Cat A-G' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(FILTER(dim_categoria, dim_categoria[categoria] IN {"A", "B", "C", "D", "E", "F", "G"}), "categoria", dim_categoria[categoria], "orden", dim_categoria[orden])
+
+	annotation PBI_Id = 5eb45139a7bd588d938e521367745089

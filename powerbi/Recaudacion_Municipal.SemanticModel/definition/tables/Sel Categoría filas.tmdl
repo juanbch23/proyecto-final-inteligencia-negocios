@@ -1,0 +1,39 @@
+table 'Sel Categoría filas'
+	lineageTag: 7412e19c-5264-58ee-913c-20625b5a0b91
+
+	column categoria
+		dataType: string
+		isHidden
+		lineageTag: 4e76ecf8-01fa-5724-84c2-e5f71c52bcab
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [categoria]
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		lineageTag: 03444d98-d3e5-5c61-8860-d31cc7252143
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [etiqueta]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: 438d97d4-ac68-57a5-aa13-95a441337815
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Categoría filas' = calculated
+		mode: import
+		source =
+				UNION(SELECTCOLUMNS(FILTER(dim_categoria, dim_categoria[categoria] IN {"A", "B", "C", "D", "E", "F", "G"}), "categoria", dim_categoria[categoria], "etiqueta", dim_categoria[categoria], "orden", dim_categoria[orden]), ROW("categoria", "TOTAL", "etiqueta", "Todas", "orden", 99))
+
+	annotation PBI_Id = 5f21c46e997b5a98a4cf15d6940e634f

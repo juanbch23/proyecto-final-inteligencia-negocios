@@ -1,0 +1,81 @@
+table fact_cobranza_capacidad_muni
+	lineageTag: cb32445d-d5d7-51b0-995f-5b87cb185d08
+
+	column anio
+		dataType: int64
+		lineageTag: 13da5cce-2461-5b2d-ac04-6eab9da6d859
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column ubigeo
+		dataType: string
+		lineageTag: a4990dd3-cf07-5b15-9815-bde23dad9257
+		summarizeBy: none
+		sourceColumn: ubigeo
+
+		annotation SummarizationSetBy = User
+
+	column sec_ejec
+		dataType: string
+		lineageTag: 0fa0b90f-3f99-5439-8588-3fbcdc16b73f
+		summarizeBy: none
+		sourceColumn: sec_ejec
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: c4011615-638a-5ca4-ba4b-3d5a0fb2c591
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column cobranza
+		dataType: double
+		lineageTag: 9a878e25-0d9e-546f-a9d5-dd0e0793290f
+		summarizeBy: none
+		sourceColumn: cobranza
+
+		annotation SummarizationSetBy = User
+
+	column indice
+		dataType: double
+		lineageTag: 333c150c-875e-5d85-92e3-191eda89c9ae
+		summarizeBy: none
+		sourceColumn: indice
+
+		annotation SummarizationSetBy = User
+
+	column tercil_en_categoria
+		dataType: string
+		lineageTag: cbefbe9f-1a83-5ab2-af1e-bcd4557e93ee
+		summarizeBy: none
+		sourceColumn: tercil_en_categoria
+
+		annotation SummarizationSetBy = User
+
+	column tercil_a_e
+		dataType: string
+		lineageTag: b9b7e8e7-5e15-5b55-bcf7-7c5b39acb354
+		summarizeBy: none
+		sourceColumn: tercil_a_e
+
+		annotation SummarizationSetBy = User
+
+	partition fact_cobranza_capacidad_muni = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\fact_cobranza_capacidad_muni"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"anio", "ubigeo", "sec_ejec", "categoria", "cobranza", "indice", "tercil_en_categoria", "tercil_a_e"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"anio", Int64.Type}, {"ubigeo", type text}, {"sec_ejec", type text}, {"categoria", type text}, {"cobranza", type number}, {"indice", type number}, {"tercil_en_categoria", type text}, {"tercil_a_e", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

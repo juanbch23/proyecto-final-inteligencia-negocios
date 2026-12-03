@@ -95,5 +95,6 @@ Sin cambios: 1.874 municipalidades RENAMU, A = 74, B = 122, C = 42, D = 129, eje
 4. **Los controles comparan contra algo reproducible**, no contra cifras de una presentación.
 5. **Una verificación independiente** (otro cálculo, otra herramienta) es la prueba de que "cuadra".
 
-**Pendiente:** confirmar con el profesor si los dashboards deben ir en **Power BI**. La capa gold ya
-está lista para conectarse y se está armando el `.pbip` con la ruta automática.
+**Power BI:** listo en `powerbi/Recaudacion_Municipal.pbip` (6 páginas, mismos indicadores que los HTML).
+Se abre con `powerbibrir_powerbi.ps1 -actualizar`, que pone la ruta de cada PC automáticamente.
+`tests/verificar_powerbi.py` comprueba con DAX todas las opciones de los filtros: 9224 de 9224 cuadran.

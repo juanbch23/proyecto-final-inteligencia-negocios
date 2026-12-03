@@ -1,0 +1,28 @@
+table 'Sel Indicador D5'
+	lineageTag: e5fbe425-e0e1-5ed3-a21c-d52701670b5a
+
+	column indicador_id
+		dataType: string
+		isHidden
+		lineageTag: 9003ea8d-474c-59d0-b039-9eec15760801
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [indicador_id]
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		lineageTag: 00e70ed6-5b3a-5563-af7d-9ec96269f637
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [etiqueta]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Indicador D5' = calculated
+		mode: import
+		source =
+				DATATABLE("indicador_id", STRING, "etiqueta", STRING, {{"3.6", "3.6 Peso del predial en lo recaudado"}, {"3.7", "3.7 Predial por trabajador tributario"}})
+
+	annotation PBI_Id = 29698707710554bfafabdfad19b99355

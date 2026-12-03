@@ -1,0 +1,51 @@
+table 'Sel Año D1'
+	lineageTag: 078fa8ff-26c4-5bd2-9dab-f870f2daf0c1
+
+	column anio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7580a9fc-a320-5bec-b839-aef7bb5f5d0c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [anio]
+
+		annotation SummarizationSetBy = User
+
+	column es_parcial
+		dataType: boolean
+		isHidden
+		lineageTag: 0e8efb6c-dea3-5bef-96b4-fb7434f3f3de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [es_parcial]
+
+		annotation SummarizationSetBy = User
+
+	column opcion
+		dataType: string
+		lineageTag: eddbf769-4817-55e6-86bd-d699044424d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [opcion]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: fd16499c-51ad-518e-a680-0a5f9a83650b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Año D1' = calculated
+		mode: import
+		source =
+				UNION(ROW("anio", BLANK(), "es_parcial", FALSE(), "opcion", "Último año completo", "orden", 0),
+				    SELECTCOLUMNS(dim_anio, "anio", dim_anio[anio], "es_parcial", dim_anio[es_parcial], "opcion", FORMAT(dim_anio[anio], "0") & IF(dim_anio[es_parcial], " (en curso, parcial)", ""), "orden", 10000 - dim_anio[anio]))
+
+	annotation PBI_Id = f51e51bdada85902a77dafce49920dcd

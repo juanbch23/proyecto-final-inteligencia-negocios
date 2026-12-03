@@ -18,6 +18,9 @@ data/audit/**
 !data/audit/ingesta_carga/**
 !data/audit/ingesta_ejecuciones/
 !data/audit/ingesta_ejecuciones/**
+!data/audit/dq_checks/
+!data/audit/dq_checks/**
+!data/audit/verificacion_powerbi.csv
 # data/gold SÍ se sube (≈6 MB, Parquet): se puede abrir en Power BI sin correr nada
 !data/*/.gitkeep
 
@@ -31,6 +34,10 @@ data/audit/**
 .npm/
 .conda/
 logs/
+
+# --- Power BI: archivos locales de cada PC ---
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
 
 # --- Varios ---
 __pycache__/

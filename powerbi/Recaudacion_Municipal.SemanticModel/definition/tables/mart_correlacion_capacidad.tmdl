@@ -1,0 +1,49 @@
+table mart_correlacion_capacidad
+	lineageTag: 3b598bb0-38bf-5a2b-8b56-44a52a0b0597
+
+	column anio
+		dataType: int64
+		lineageTag: 3be8c6af-13fb-50bd-be9c-bac2be465906
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column ambito
+		dataType: string
+		lineageTag: c406ea63-47b6-53a0-9bd5-30fbd37d55a0
+		summarizeBy: none
+		sourceColumn: ambito
+
+		annotation SummarizationSetBy = User
+
+	column n
+		dataType: int64
+		lineageTag: 25e7a6c1-a95a-596a-bc3c-e1b16b9049ba
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = User
+
+	column rho
+		dataType: double
+		lineageTag: 96da7a86-9b9c-5d3f-9603-ac455203a9f7
+		summarizeBy: none
+		sourceColumn: rho
+
+		annotation SummarizationSetBy = User
+
+	partition mart_correlacion_capacidad = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\mart_correlacion_capacidad"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"anio", "ambito", "n", "rho"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"anio", Int64.Type}, {"ambito", type text}, {"n", Int64.Type}, {"rho", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

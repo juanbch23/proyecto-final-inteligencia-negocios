@@ -1,0 +1,49 @@
+table dim_categoria
+	lineageTag: 307fde1f-ce2d-59c4-8c98-c6e96affa3c2
+
+	column categoria
+		dataType: string
+		lineageTag: e26e80a7-2147-52f1-8736-6412f437fd06
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		lineageTag: 7ccd8e78-f8ab-57df-bba4-5b94fe1c72ae
+		summarizeBy: none
+		sourceColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column descripcion
+		dataType: string
+		lineageTag: 24194c04-24e1-5f3a-a8ea-0615bd39b989
+		summarizeBy: none
+		sourceColumn: descripcion
+
+		annotation SummarizationSetBy = User
+
+	column tipo_predominante
+		dataType: string
+		lineageTag: 24bf28af-9136-5874-a3a3-56b28ea06368
+		summarizeBy: none
+		sourceColumn: tipo_predominante
+
+		annotation SummarizationSetBy = User
+
+	partition dim_categoria = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\dim_categoria"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"categoria", "orden", "descripcion", "tipo_predominante"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"categoria", type text}, {"orden", Int64.Type}, {"descripcion", type text}, {"tipo_predominante", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

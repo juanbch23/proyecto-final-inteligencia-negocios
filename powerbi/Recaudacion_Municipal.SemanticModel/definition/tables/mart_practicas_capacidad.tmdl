@@ -1,0 +1,81 @@
+table mart_practicas_capacidad
+	lineageTag: f7179887-4a07-588d-bd25-129b13a0156c
+
+	column practica
+		dataType: string
+		lineageTag: 82b0c1dd-1a64-52d7-b014-cbe9037b6078
+		summarizeBy: none
+		sourceColumn: practica
+
+		annotation SummarizationSetBy = User
+
+	column fuente
+		dataType: string
+		lineageTag: b8ea990f-c841-5d15-b657-a7feeeacca83
+		summarizeBy: none
+		sourceColumn: fuente
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 49b0d545-cad2-5091-9294-d7712d86c151
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column n
+		dataType: int64
+		lineageTag: 7f7851e7-f0bc-574a-89a3-1f78fdd8b1df
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = User
+
+	column n_si
+		dataType: double
+		lineageTag: 8b8a4492-c519-52c4-b3c9-6343b43cccd1
+		summarizeBy: none
+		sourceColumn: n_si
+
+		annotation SummarizationSetBy = User
+
+	column tipo_muni
+		dataType: string
+		lineageTag: 31da02ba-2cbc-5d44-a129-5b8fd49b65f9
+		summarizeBy: none
+		sourceColumn: tipo_muni
+
+		annotation SummarizationSetBy = User
+
+	column pct_si
+		dataType: double
+		lineageTag: d984a2d6-0726-5ee7-a3e2-75e61e4c9e95
+		summarizeBy: none
+		sourceColumn: pct_si
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		lineageTag: 1b260ebb-8aeb-5bc7-bd03-7d4147a16d0a
+		summarizeBy: none
+		sourceColumn: etiqueta
+
+		annotation SummarizationSetBy = User
+
+	partition mart_practicas_capacidad = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\mart_practicas_capacidad"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"practica", "fuente", "categoria", "n", "n_si", "tipo_muni", "pct_si", "etiqueta"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"practica", type text}, {"fuente", type text}, {"categoria", type text}, {"n", Int64.Type}, {"n_si", type number}, {"tipo_muni", type text}, {"pct_si", type number}, {"etiqueta", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

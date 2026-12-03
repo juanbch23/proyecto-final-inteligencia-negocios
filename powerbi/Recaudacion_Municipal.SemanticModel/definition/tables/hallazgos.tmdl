@@ -1,0 +1,74 @@
+table hallazgos
+	lineageTag: 165c55d3-b644-5c7e-b16c-0593b5376da4
+
+	column capa
+		dataType: string
+		lineageTag: 9521b834-92a9-50b9-8bc5-229e77210d60
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [capa]
+
+		annotation SummarizationSetBy = User
+
+	column objeto
+		dataType: string
+		lineageTag: 7115f415-ac7e-5743-89ef-dab88a1eae8b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [objeto]
+
+		annotation SummarizationSetBy = User
+
+	column control
+		dataType: string
+		lineageTag: 65031579-0b2b-5fae-891a-e7bfe5c97410
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [control]
+
+		annotation SummarizationSetBy = User
+
+	column estado
+		dataType: string
+		lineageTag: 4c51813c-2187-5dcb-aaa3-ead3e79b8e2d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [estado]
+
+		annotation SummarizationSetBy = User
+
+	column observado
+		dataType: double
+		formatString: #,0.####
+		lineageTag: 4c6d4f21-39b6-5544-91a1-2566c7041f9e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [observado]
+
+		annotation SummarizationSetBy = User
+
+	column esperado
+		dataType: double
+		formatString: #,0.####
+		lineageTag: ba640c55-13ed-5607-9202-8220a92a6e30
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [esperado]
+
+		annotation SummarizationSetBy = User
+
+	column detalle
+		dataType: string
+		lineageTag: 721486a9-971b-558c-b482-dd6dd1d1efb7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [detalle]
+
+		annotation SummarizationSetBy = User
+
+	partition hallazgos = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(FILTER(dq_checks, dq_checks[es_ultimo] && dq_checks[estado] IN {"ALERTA", "ERROR"}), "capa", dq_checks[capa], "objeto", dq_checks[objeto], "control", dq_checks[control], "estado", dq_checks[estado], "observado", dq_checks[observado], "esperado", dq_checks[esperado], "detalle", LEFT(dq_checks[detalle], 220))
+
+	annotation PBI_Id = aeb45a277f015951a0468730df4315b8

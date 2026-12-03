@@ -1,0 +1,40 @@
+table 'Sel Indicador D2'
+	lineageTag: c1ca4223-d32e-55e2-8653-4db0cfc1ce86
+
+	column indicador_id
+		dataType: string
+		isHidden
+		lineageTag: 6716e42e-117e-5328-9d15-587bae1be05b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [indicador_id]
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: b5cbfec3-698b-5c05-aae9-a84939c6db12
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		lineageTag: 41f2bfdf-9a0a-5b05-901e-cf2a4163bbaf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [etiqueta]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Indicador D2' = calculated
+		mode: import
+		source =
+				VAR ids = DATATABLE("indicador_id", STRING, "orden", INTEGER, {{"3.2", 1}, {"3.2b", 2}, {"3.3", 3}, {"3.3b", 4}, {"3.3c", 5}, {"3.3d", 6}, {"3.4", 7}, {"3.4b", 8}})
+				RETURN ADDCOLUMNS(ids, "etiqueta", [indicador_id] & " " & LOOKUPVALUE(dim_indicador[nombre], dim_indicador[indicador_id], [indicador_id]))
+
+	annotation PBI_Id = a9db8544d26156a6ab3c2235f18cef45

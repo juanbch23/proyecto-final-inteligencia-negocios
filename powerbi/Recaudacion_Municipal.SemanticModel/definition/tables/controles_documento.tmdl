@@ -1,0 +1,75 @@
+table controles_documento
+	lineageTag: 9a742fe3-0d88-5a8f-bb63-5c0353221fa4
+
+	column clave
+		dataType: string
+		lineageTag: b2b6027b-9e83-51ec-813b-4a6ab8fc1a32
+		summarizeBy: none
+		sourceColumn: clave
+
+		annotation SummarizationSetBy = User
+
+	column descripcion
+		dataType: string
+		lineageTag: a67e8b39-d238-537c-8d0f-a45d803b5378
+		summarizeBy: none
+		sourceColumn: descripcion
+
+		annotation SummarizationSetBy = User
+
+	column observado
+		dataType: double
+		formatString: #,0.###
+		lineageTag: 2bb29bc5-f985-5345-9821-0dc9cd42f890
+		summarizeBy: none
+		sourceColumn: observado
+
+		annotation SummarizationSetBy = User
+
+	column esperado
+		dataType: double
+		lineageTag: be30fcb9-9a1f-5fb5-aab7-fc591f6b77b0
+		summarizeBy: none
+		sourceColumn: esperado
+
+		annotation SummarizationSetBy = User
+
+	column tolerancia
+		dataType: double
+		lineageTag: cd4e0d9c-3b0a-5f1f-b38d-389225b347db
+		summarizeBy: none
+		sourceColumn: tolerancia
+
+		annotation SummarizationSetBy = User
+
+	column referencia_documento
+		dataType: double
+		formatString: #,0.###
+		lineageTag: 417372e4-51b3-5519-99ea-3fb66381a4ef
+		summarizeBy: none
+		sourceColumn: referencia_documento
+
+		annotation SummarizationSetBy = User
+
+	column estado
+		dataType: string
+		lineageTag: 6a2c2d15-8dc5-507c-8179-d174a871ca16
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = User
+
+	partition controles_documento = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\controles_documento"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"clave", "descripcion", "observado", "esperado", "tolerancia", "referencia_documento", "estado"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"clave", type text}, {"descripcion", type text}, {"observado", type number}, {"esperado", type number}, {"tolerancia", type number}, {"referencia_documento", type number}, {"estado", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

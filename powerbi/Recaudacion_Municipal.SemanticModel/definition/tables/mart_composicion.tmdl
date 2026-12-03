@@ -1,0 +1,89 @@
+table mart_composicion
+	lineageTag: 5a3172f1-cfdc-5fb9-a979-911d65f1a59e
+
+	column categoria
+		dataType: string
+		lineageTag: 0373d8bd-4e25-5d54-b87d-a699a2264378
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column n
+		dataType: int64
+		lineageTag: a2155f7f-d561-5c14-a0f6-e792d282ff96
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = User
+
+	column monto_total
+		dataType: double
+		lineageTag: 1d9c605b-c173-52de-9fcd-31cac874695a
+		summarizeBy: none
+		sourceColumn: monto_total
+
+		annotation SummarizationSetBy = User
+
+	column total
+		dataType: double
+		lineageTag: e797cbc1-84fb-55c6-a72e-ef917e9ea0fb
+		summarizeBy: none
+		sourceColumn: total
+
+		annotation SummarizationSetBy = User
+
+	column pct_mediana
+		dataType: double
+		lineageTag: 2842870a-bb97-51af-8881-208e2327552d
+		summarizeBy: none
+		sourceColumn: pct_mediana
+
+		annotation SummarizationSetBy = User
+
+	column componente
+		dataType: string
+		lineageTag: f3939d50-e76d-58fd-a626-36e7467da3a7
+		summarizeBy: none
+		sourceColumn: componente
+
+		annotation SummarizationSetBy = User
+
+	column tipo
+		dataType: string
+		lineageTag: 01ad86ad-fbbc-5c26-b52f-213b9658bff0
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = User
+
+	column pct_agregado
+		dataType: double
+		lineageTag: 7e9fa828-5565-59f0-9c16-66bbd624ef8c
+		summarizeBy: none
+		sourceColumn: pct_agregado
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		lineageTag: 0385816c-1d47-5964-84bb-6f2b9b2d656d
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	partition mart_composicion = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\mart_composicion"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"categoria", "n", "monto_total", "total", "pct_mediana", "componente", "tipo", "pct_agregado", "anio"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"categoria", type text}, {"n", Int64.Type}, {"monto_total", type number}, {"total", type number}, {"pct_mediana", type number}, {"componente", type text}, {"tipo", type text}, {"pct_agregado", type number}, {"anio", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

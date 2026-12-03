@@ -1,0 +1,29 @@
+table Tercil
+	lineageTag: 7c9825c6-6a07-511c-ba74-05d84f9c8446
+
+	column nivel
+		dataType: string
+		lineageTag: 3624c345-67f1-59e8-a0ff-2db91d5e20c0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [nivel]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: 2d692061-cdb9-5234-9162-f8a857fdf84c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition Tercil = calculated
+		mode: import
+		source =
+				DATATABLE("nivel", STRING, "orden", INTEGER, {{"bajo", 1}, {"medio", 2}, {"alto", 3}})
+
+	annotation PBI_Id = b7da25276a1257d1ade3b924127bcc94

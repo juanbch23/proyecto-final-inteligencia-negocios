@@ -1,0 +1,58 @@
+table consistencia_predial
+	lineageTag: 3f7e6364-cf5e-5e6e-8407-b1d268250340
+
+	column sec_ejec
+		dataType: string
+		lineageTag: 889f75fe-ed59-57ec-850d-94862d3a9ed6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [sec_ejec]
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 134e705b-0e00-51ed-9bb9-00c0088ce609
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [anio]
+
+		annotation SummarizationSetBy = User
+
+	column siaf
+		dataType: double
+		lineageTag: b284f2dc-f5e2-5a62-94c9-f4c478603dcf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [siaf]
+
+		annotation SummarizationSetBy = User
+
+	column sismepre
+		dataType: double
+		lineageTag: 81f3e246-a944-5393-892d-f9ed8a9e4f02
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [sismepre]
+
+		annotation SummarizationSetBy = User
+
+	column ratio
+		dataType: double
+		lineageTag: caee9c0e-a3e5-5f7a-ab9f-8eb34c805dd8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ratio]
+
+		annotation SummarizationSetBy = User
+
+	partition consistencia_predial = calculated
+		mode: import
+		source =
+				VAR s = SELECTCOLUMNS(fact_siaf_muni_anio, "sec_ejec", fact_siaf_muni_anio[sec_ejec] & "", "anio", fact_siaf_muni_anio[anio] + 0, "siaf", fact_siaf_muni_anio[recaudado_predial_siaf])
+				VAR p = SELECTCOLUMNS(FILTER(fact_indicador_muni, fact_indicador_muni[indicador_id] = "3.6"), "sec_ejec", fact_indicador_muni[sec_ejec] & "", "anio", fact_indicador_muni[anio] + 0, "sismepre", fact_indicador_muni[numerador])
+				VAR j = FILTER(NATURALINNERJOIN(s, p), [sismepre] > 0 && [siaf] > 0)
+				RETURN ADDCOLUMNS(j, "ratio", [siaf] / [sismepre])
+
+	annotation PBI_Id = 73b534db69db59a4949430b7bb2e4eaa

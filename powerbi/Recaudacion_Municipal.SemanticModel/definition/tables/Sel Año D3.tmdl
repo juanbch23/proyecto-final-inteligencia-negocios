@@ -1,0 +1,53 @@
+table 'Sel Año D3'
+	lineageTag: 942aba30-3a05-5349-98d0-6bd21a32208f
+
+	column anio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2bc40a00-2075-5a33-9600-f959200fc783
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [anio]
+
+		annotation SummarizationSetBy = User
+
+	column es_parcial
+		dataType: boolean
+		isHidden
+		lineageTag: 03bb9770-c550-5b3c-81bc-41b28cafef19
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [es_parcial]
+
+		annotation SummarizationSetBy = User
+
+	column opcion
+		dataType: string
+		lineageTag: b8096075-0f64-5604-9403-7a714e8f8e23
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [opcion]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: 5b7ee04f-2d16-5f6a-9728-d78c2d26ec4b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Año D3' = calculated
+		mode: import
+		source =
+				VAR a = DISTINCT(SELECTCOLUMNS(FILTER(fact_indicador_muni, fact_indicador_muni[indicador_id] = "3.5" && fact_indicador_muni[valido]), "anio", fact_indicador_muni[anio]))
+				VAR b = ADDCOLUMNS(a, "es_parcial", LOOKUPVALUE(dim_anio[es_parcial], dim_anio[anio], [anio]))
+				RETURN UNION(ROW("anio", BLANK(), "es_parcial", FALSE(), "opcion", "Último año completo", "orden", 0),
+				    SELECTCOLUMNS(b, "anio", [anio], "es_parcial", [es_parcial], "opcion", FORMAT([anio], "0") & IF([es_parcial], " (en curso, parcial)", ""), "orden", 10000 - [anio]))
+
+	annotation PBI_Id = 51d81fba2aed54c8803401016f318db6

@@ -1,0 +1,29 @@
+table 'Sel Categoría D1'
+	lineageTag: af58d7eb-ad23-53af-be63-b31f76cdc8a5
+
+	column categoria
+		dataType: string
+		lineageTag: 443b0521-7770-57b4-8d2a-fa80397d868e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [categoria]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: 998636f5-8520-5337-9796-79d890548bb8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Categoría D1' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(dim_categoria, "categoria", dim_categoria[categoria], "orden", dim_categoria[orden])
+
+	annotation PBI_Id = 0541a729544458849568dd8a47771038

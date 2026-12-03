@@ -1,0 +1,19 @@
+table 'Sel Año D5'
+	lineageTag: 36475e18-4071-52a1-a429-5d2002de1751
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 09ad4212-0daa-531e-8943-7e9d9133401d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [anio]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Año D5' = calculated
+		mode: import
+		source =
+				DISTINCT(SELECTCOLUMNS(mart_cobranza_capacidad, "anio", mart_cobranza_capacidad[anio]))
+
+	annotation PBI_Id = 50aac48bf7fe59af93e36c08e7f8a3b2

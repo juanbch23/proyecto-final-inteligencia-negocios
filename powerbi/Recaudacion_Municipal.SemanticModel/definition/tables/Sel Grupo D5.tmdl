@@ -1,0 +1,39 @@
+table 'Sel Grupo D5'
+	lineageTag: 67f2b5ed-a3a1-571c-93a2-c0989c5acb63
+
+	column grupo
+		dataType: string
+		isHidden
+		lineageTag: 0238facf-fda1-561d-baf9-98357871c0e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [grupo]
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		lineageTag: c95f08d7-8ca9-576b-9ab8-2640b88decc4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [etiqueta]
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = User
+
+	column orden
+		dataType: int64
+		isHidden
+		lineageTag: 55002485-84c8-5d52-a7dc-1f67b9447bc8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [orden]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Grupo D5' = calculated
+		mode: import
+		source =
+				DATATABLE("grupo", STRING, "etiqueta", STRING, "orden", INTEGER, {{"A-E", "A–E juntas", 0}, {"A", "Categoría A", 1}, {"B", "Categoría B", 2}, {"C", "Categoría C", 3}, {"D", "Categoría D", 4}, {"E", "Categoría E", 5}})
+
+	annotation PBI_Id = 110776d46c2856768eb59a97d02a87dd

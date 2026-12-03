@@ -1,0 +1,46 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RutaProyecto", "dim_anio", "dim_categoria", "dim_indicador", "dim_municipalidad", "fact_siaf_muni_anio", "fact_indicador_muni", "fact_indicador_resumen", "fact_cobranza_capacidad_muni", "mart_composicion", "mart_practicas_capacidad", "mart_cobranza_capacidad", "mart_correlacion_capacidad", "controles_documento", "dq_checks", "ingesta_ejecuciones", "ingesta_carga"]
+
+ref table dim_anio
+ref table dim_categoria
+ref table dim_indicador
+ref table dim_municipalidad
+ref table fact_siaf_muni_anio
+ref table fact_indicador_muni
+ref table fact_indicador_resumen
+ref table fact_cobranza_capacidad_muni
+ref table mart_composicion
+ref table mart_practicas_capacidad
+ref table mart_cobranza_capacidad
+ref table mart_correlacion_capacidad
+ref table controles_documento
+ref table dq_checks
+ref table ingesta_ejecuciones
+ref table ingesta_carga
+ref table _Medidas
+ref table 'Sel Año D1'
+ref table 'Sel Categoría D1'
+ref table 'Cat A-G'
+ref table 'Sel Categoría'
+ref table 'Sel Categoría filas'
+ref table 'Sel Indicador D2'
+ref table 'Indicadores D2 filas'
+ref table 'Sel Año D3'
+ref table 'Sel Práctica D4'
+ref table 'Prácticas filas'
+ref table 'Sel Año D5'
+ref table 'Sel Grupo D5'
+ref table 'Sel Indicador D5'
+ref table Tercil
+ref table consistencia_predial
+ref table hallazgos
+ref table ingesta_ultima

@@ -1,0 +1,120 @@
+table dq_checks
+	lineageTag: f01331ad-e104-5c0a-b3bb-5a10c09ddc7a
+
+	column ts
+		dataType: dateTime
+		lineageTag: 6c2ba30a-28ce-535b-9078-bf0d4171d716
+		summarizeBy: none
+		sourceColumn: ts
+
+		annotation SummarizationSetBy = User
+
+	column capa
+		dataType: string
+		lineageTag: 74349e3f-ea78-5624-9ee8-bab2037c51ce
+		summarizeBy: none
+		sourceColumn: capa
+
+		annotation SummarizationSetBy = User
+
+	column objeto
+		dataType: string
+		lineageTag: f50e3f09-383d-5b90-935a-553168cc9eef
+		summarizeBy: none
+		sourceColumn: objeto
+
+		annotation SummarizationSetBy = User
+
+	column control
+		dataType: string
+		lineageTag: 3835b03e-c963-5582-8651-41f391b77d6a
+		summarizeBy: none
+		sourceColumn: control
+
+		annotation SummarizationSetBy = User
+
+	column estado
+		dataType: string
+		lineageTag: bc074316-63a5-590b-bf2c-da013823afd3
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = User
+
+	column severidad
+		dataType: string
+		lineageTag: 66f1364d-fcfe-5935-af33-15c98e76facc
+		summarizeBy: none
+		sourceColumn: severidad
+
+		annotation SummarizationSetBy = User
+
+	column observado
+		dataType: double
+		lineageTag: 5e393859-7682-53cd-b61c-8cd5a8f80010
+		summarizeBy: none
+		sourceColumn: observado
+
+		annotation SummarizationSetBy = User
+
+	column esperado
+		dataType: double
+		lineageTag: b9fcb844-165d-5496-b622-5364f45f9f0b
+		summarizeBy: none
+		sourceColumn: esperado
+
+		annotation SummarizationSetBy = User
+
+	column tolerancia
+		dataType: double
+		lineageTag: 5dd91d8f-25d0-5556-82e4-cb7cabb460a5
+		summarizeBy: none
+		sourceColumn: tolerancia
+
+		annotation SummarizationSetBy = User
+
+	column observado_txt
+		dataType: string
+		lineageTag: 71059a41-e7ed-5a2e-9822-7fdd2e0285c2
+		summarizeBy: none
+		sourceColumn: observado_txt
+
+		annotation SummarizationSetBy = User
+
+	column detalle
+		dataType: string
+		lineageTag: a00add18-5e57-5405-a75c-61dc22430348
+		summarizeBy: none
+		sourceColumn: detalle
+
+		annotation SummarizationSetBy = User
+
+	column run_id
+		dataType: string
+		lineageTag: 6500687f-95fb-5c00-9152-cbe2f614aa41
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = User
+
+	column es_ultimo = dq_checks[ts] = CALCULATE(MAX(dq_checks[ts]), ALLEXCEPT(dq_checks, dq_checks[capa], dq_checks[objeto], dq_checks[control]))
+		dataType: boolean
+		lineageTag: 5c724850-8800-5f4f-ba18-99d95730aa94
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition dq_checks = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\audit\dq_checks"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Table.AddColumn(Parquet, "run_id", each Text.BetweenDelimiters([Folder Path], "run_id=", "\"), type text),
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"run_id", "Datos"}), "Datos", {"ts", "capa", "objeto", "control", "estado", "severidad", "observado", "esperado", "tolerancia", "observado_txt", "detalle"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"ts", type datetime}, {"capa", type text}, {"objeto", type text}, {"control", type text}, {"estado", type text}, {"severidad", type text}, {"observado", type number}, {"esperado", type number}, {"tolerancia", type number}, {"observado_txt", type text}, {"detalle", type text}, {"run_id", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

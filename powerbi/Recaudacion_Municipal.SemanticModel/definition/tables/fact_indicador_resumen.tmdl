@@ -1,0 +1,193 @@
+table fact_indicador_resumen
+	lineageTag: b5df2638-b358-57f6-b6c1-f2521350b2a6
+
+	column indicador_id
+		dataType: string
+		lineageTag: e5905fc8-4819-5fea-bb91-73a3e9af65c1
+		summarizeBy: none
+		sourceColumn: indicador_id
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		lineageTag: 9402030b-ce81-5e3c-a62e-d267e170ef54
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 1afc873b-933c-5a25-b13b-a62fc95d0694
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column tipo_muni
+		dataType: string
+		lineageTag: 50ca3abf-7d33-58c1-8dfe-3616134f44e5
+		summarizeBy: none
+		sourceColumn: tipo_muni
+
+		annotation SummarizationSetBy = User
+
+	column n
+		dataType: int64
+		lineageTag: 3a9e6b69-c892-5409-846f-36dd948193e6
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = User
+
+	column A
+		dataType: double
+		lineageTag: fc857384-1c30-55ff-aae1-ef61c87aca33
+		summarizeBy: none
+		sourceColumn: A
+
+		annotation SummarizationSetBy = User
+
+	column p10
+		dataType: double
+		lineageTag: 219d3bf0-ee6f-5d7a-bfc8-9c542f0ad6fd
+		summarizeBy: none
+		sourceColumn: p10
+
+		annotation SummarizationSetBy = User
+
+	column p25
+		dataType: double
+		lineageTag: 5c8b44e9-2380-53e0-98a1-6e9949f40a95
+		summarizeBy: none
+		sourceColumn: p25
+
+		annotation SummarizationSetBy = User
+
+	column p75
+		dataType: double
+		lineageTag: a200639d-81e6-5a33-85e2-e7aeda454adc
+		summarizeBy: none
+		sourceColumn: p75
+
+		annotation SummarizationSetBy = User
+
+	column p90
+		dataType: double
+		lineageTag: 9e4374a0-737f-59cd-9c82-b8aa963fe3c9
+		summarizeBy: none
+		sourceColumn: p90
+
+		annotation SummarizationSetBy = User
+
+	column P
+		dataType: double
+		lineageTag: 382d443e-503a-5c3a-8382-84dbb1acaeca
+		summarizeBy: none
+		sourceColumn: P
+
+		annotation SummarizationSetBy = User
+
+	column C
+		dataType: double
+		lineageTag: 35cf54a6-3577-5bc1-a0ff-0f06aad64bce
+		summarizeBy: none
+		sourceColumn: C
+
+		annotation SummarizationSetBy = User
+
+	column agregado
+		dataType: double
+		lineageTag: 17ffc11f-fdd3-5c48-bda4-4e507cf8d3c7
+		summarizeBy: none
+		sourceColumn: agregado
+
+		annotation SummarizationSetBy = User
+
+	column latencia
+		dataType: double
+		lineageTag: f4a84085-56f5-526f-93e7-73335f0388d1
+		summarizeBy: none
+		sourceColumn: latencia
+
+		annotation SummarizationSetBy = User
+
+	column indice_potencialidad
+		dataType: double
+		lineageTag: 9275b723-7858-55dd-8e44-5dcda46264e9
+		summarizeBy: none
+		sourceColumn: indice_potencialidad
+
+		annotation SummarizationSetBy = User
+
+	column semaforo_cat
+		dataType: string
+		lineageTag: 8c5fab63-ec1e-5727-85b6-68a970094cc4
+		summarizeBy: none
+		sourceColumn: semaforo_cat
+
+		annotation SummarizationSetBy = User
+
+	column n_verde
+		dataType: int64
+		lineageTag: 65ff1d72-6bf8-543f-a12f-263ef8137333
+		summarizeBy: none
+		sourceColumn: n_verde
+
+		annotation SummarizationSetBy = User
+
+	column n_ambar
+		dataType: int64
+		lineageTag: c0592a99-fb0b-5c6e-970f-5a6550da791a
+		summarizeBy: none
+		sourceColumn: n_ambar
+
+		annotation SummarizationSetBy = User
+
+	column n_rojo
+		dataType: int64
+		lineageTag: 4948c645-8c55-59a3-91bb-4dd96831b6a4
+		summarizeBy: none
+		sourceColumn: n_rojo
+
+		annotation SummarizationSetBy = User
+
+	column pct_verde
+		dataType: double
+		lineageTag: 6323db87-63bf-530a-b637-b2ce528f0edd
+		summarizeBy: none
+		sourceColumn: pct_verde
+
+		annotation SummarizationSetBy = User
+
+	column pct_ambar
+		dataType: double
+		lineageTag: 6c240ab5-d4d0-585f-8f74-6a4f9d478ca7
+		summarizeBy: none
+		sourceColumn: pct_ambar
+
+		annotation SummarizationSetBy = User
+
+	column pct_rojo
+		dataType: double
+		lineageTag: 76a4996f-54ab-5369-b5bd-e0cc9ef5d5f2
+		summarizeBy: none
+		sourceColumn: pct_rojo
+
+		annotation SummarizationSetBy = User
+
+	partition fact_indicador_resumen = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\fact_indicador_resumen"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"indicador_id", "anio", "categoria", "tipo_muni", "n", "A", "p10", "p25", "p75", "p90", "P", "C", "agregado", "latencia", "indice_potencialidad", "semaforo_cat", "n_verde", "n_ambar", "n_rojo", "pct_verde", "pct_ambar", "pct_rojo"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"indicador_id", type text}, {"anio", Int64.Type}, {"categoria", type text}, {"tipo_muni", type text}, {"n", Int64.Type}, {"A", type number}, {"p10", type number}, {"p25", type number}, {"p75", type number}, {"p90", type number}, {"P", type number}, {"C", type number}, {"agregado", type number}, {"latencia", type number}, {"indice_potencialidad", type number}, {"semaforo_cat", type text}, {"n_verde", Int64.Type}, {"n_ambar", Int64.Type}, {"n_rojo", Int64.Type}, {"pct_verde", type number}, {"pct_ambar", type number}, {"pct_rojo", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

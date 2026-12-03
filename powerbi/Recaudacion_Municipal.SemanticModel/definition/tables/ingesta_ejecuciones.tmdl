@@ -1,0 +1,121 @@
+table ingesta_ejecuciones
+	lineageTag: 69d45cf9-6a61-59a2-9f20-e34ad25b59d3
+
+	column inicio
+		dataType: dateTime
+		lineageTag: 08c0a0f9-98e7-5b98-8b25-ef716f0c8b0a
+		summarizeBy: none
+		sourceColumn: inicio
+
+		annotation SummarizationSetBy = User
+
+	column fin
+		dataType: dateTime
+		lineageTag: 6387e4b2-67c8-501f-9d25-152537edd49b
+		summarizeBy: none
+		sourceColumn: fin
+
+		annotation SummarizationSetBy = User
+
+	column segundos
+		dataType: double
+		lineageTag: 050b0f0b-26a4-5331-8782-d96bae122b26
+		summarizeBy: none
+		sourceColumn: segundos
+
+		annotation SummarizationSetBy = User
+
+	column fuentes
+		dataType: string
+		lineageTag: 355e446f-665b-54d4-afcb-59182a4503b8
+		summarizeBy: none
+		sourceColumn: fuentes
+
+		annotation SummarizationSetBy = User
+
+	column archivos_descubiertos
+		dataType: int64
+		lineageTag: 4e462055-69fa-514a-be4e-d687ffc2717a
+		summarizeBy: none
+		sourceColumn: archivos_descubiertos
+
+		annotation SummarizationSetBy = User
+
+	column descargados
+		dataType: int64
+		lineageTag: dce552e5-70a3-54ba-821c-2ac5a17f4fc0
+		summarizeBy: none
+		sourceColumn: descargados
+
+		annotation SummarizationSetBy = User
+
+	column actualizados
+		dataType: int64
+		lineageTag: 7d713005-0329-534a-a189-5cfd1b7d1521
+		summarizeBy: none
+		sourceColumn: actualizados
+
+		annotation SummarizationSetBy = User
+
+	column sin_cambios
+		dataType: int64
+		lineageTag: 9150b523-2466-510f-9653-c4d0008f9500
+		summarizeBy: none
+		sourceColumn: sin_cambios
+
+		annotation SummarizationSetBy = User
+
+	column manuales_ok
+		dataType: int64
+		lineageTag: a13ddd2c-abb7-5c16-88f3-42629e51081d
+		summarizeBy: none
+		sourceColumn: manuales_ok
+
+		annotation SummarizationSetBy = User
+
+	column errores
+		dataType: int64
+		lineageTag: 01e3f44b-7201-5c14-b447-a6ba5400cf8d
+		summarizeBy: none
+		sourceColumn: errores
+
+		annotation SummarizationSetBy = User
+
+	column gb_descargados
+		dataType: double
+		lineageTag: 9f6e8160-d405-5c60-b8ee-00597b04a7c6
+		summarizeBy: none
+		sourceColumn: gb_descargados
+
+		annotation SummarizationSetBy = User
+
+	column resultado
+		dataType: string
+		lineageTag: 433da732-9a68-5db4-aa90-f14f32730593
+		summarizeBy: none
+		sourceColumn: resultado
+
+		annotation SummarizationSetBy = User
+
+	column run_id
+		dataType: string
+		lineageTag: f8599235-8f08-5527-9216-3445e1a55cd1
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = User
+
+	partition ingesta_ejecuciones = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\audit\ingesta_ejecuciones"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Table.AddColumn(Parquet, "run_id", each Text.BetweenDelimiters([Folder Path], "run_id=", "\"), type text),
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"run_id", "Datos"}), "Datos", {"inicio", "fin", "segundos", "fuentes", "archivos_descubiertos", "descargados", "actualizados", "sin_cambios", "manuales_ok", "errores", "gb_descargados", "resultado"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"inicio", type datetime}, {"fin", type datetime}, {"segundos", type number}, {"fuentes", type text}, {"archivos_descubiertos", Int64.Type}, {"descargados", Int64.Type}, {"actualizados", Int64.Type}, {"sin_cambios", Int64.Type}, {"manuales_ok", Int64.Type}, {"errores", Int64.Type}, {"gb_descargados", type number}, {"resultado", type text}, {"run_id", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

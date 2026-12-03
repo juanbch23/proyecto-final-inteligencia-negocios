@@ -1,0 +1,50 @@
+table dim_anio
+	lineageTag: 49ed34a4-c4d6-5444-93a5-5db79856a6f5
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: ef28be1f-319e-56ff-b80b-3228f3257545
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column es_parcial
+		dataType: boolean
+		lineageTag: 9ae5e62d-6952-5ef0-b087-5098fbc2f5c1
+		summarizeBy: none
+		sourceColumn: es_parcial
+
+		annotation SummarizationSetBy = User
+
+	column mes_max_siaf
+		dataType: int64
+		lineageTag: b5c88e7b-dcaf-55fa-a1ea-b14d225f23e7
+		summarizeBy: none
+		sourceColumn: mes_max_siaf
+
+		annotation SummarizationSetBy = User
+
+	column fuente_siaf
+		dataType: string
+		lineageTag: 85dd1e4c-e910-5625-aa36-b0b7ddb12557
+		summarizeBy: none
+		sourceColumn: fuente_siaf
+
+		annotation SummarizationSetBy = User
+
+	partition dim_anio = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\dim_anio"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"anio", "es_parcial", "mes_max_siaf", "fuente_siaf"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"anio", Int64.Type}, {"es_parcial", type logical}, {"mes_max_siaf", Int64.Type}, {"fuente_siaf", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

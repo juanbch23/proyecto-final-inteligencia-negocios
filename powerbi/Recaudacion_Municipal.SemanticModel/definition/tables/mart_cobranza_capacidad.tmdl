@@ -1,0 +1,89 @@
+table mart_cobranza_capacidad
+	lineageTag: b9b31629-c078-5bff-b94a-fa8c917bfae8
+
+	column anio
+		dataType: int64
+		lineageTag: 316e9588-c261-5445-80c7-f6587983d84a
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 6273c533-12ea-53e1-bd8b-0c24b9a277bd
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column nivel
+		dataType: string
+		lineageTag: 1beca32b-8da4-5300-9c4b-90add6cd29dc
+		summarizeBy: none
+		sourceColumn: nivel
+
+		annotation SummarizationSetBy = User
+
+	column n
+		dataType: int64
+		lineageTag: a69b5f9e-e462-5766-afc4-478ddb2882d6
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = User
+
+	column mediana_cobranza
+		dataType: double
+		lineageTag: e27c8ee6-ebb2-53c7-828f-b36582805a30
+		summarizeBy: none
+		sourceColumn: mediana_cobranza
+
+		annotation SummarizationSetBy = User
+
+	column indice_min
+		dataType: double
+		lineageTag: cf6ac1b2-722a-5a21-92a0-304481e47e73
+		summarizeBy: none
+		sourceColumn: indice_min
+
+		annotation SummarizationSetBy = User
+
+	column indice_max
+		dataType: double
+		lineageTag: ccfa70f7-4902-5911-9de1-fac5b3b5d7ac
+		summarizeBy: none
+		sourceColumn: indice_max
+
+		annotation SummarizationSetBy = User
+
+	column indice_promedio
+		dataType: double
+		lineageTag: b1c42339-2105-5a9f-b9e1-cfc45c1019eb
+		summarizeBy: none
+		sourceColumn: indice_promedio
+
+		annotation SummarizationSetBy = User
+
+	column agrupacion
+		dataType: string
+		lineageTag: 156cbd8d-2035-5746-bb65-b46ccb38bc9c
+		summarizeBy: none
+		sourceColumn: agrupacion
+
+		annotation SummarizationSetBy = User
+
+	partition mart_cobranza_capacidad = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\mart_cobranza_capacidad"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"anio", "categoria", "nivel", "n", "mediana_cobranza", "indice_min", "indice_max", "indice_promedio", "agrupacion"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"anio", Int64.Type}, {"categoria", type text}, {"nivel", type text}, {"n", Int64.Type}, {"mediana_cobranza", type number}, {"indice_min", type number}, {"indice_max", type number}, {"indice_promedio", type number}, {"agrupacion", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

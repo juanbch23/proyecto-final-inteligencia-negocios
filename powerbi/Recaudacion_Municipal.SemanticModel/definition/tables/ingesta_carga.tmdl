@@ -1,0 +1,137 @@
+table ingesta_carga
+	lineageTag: 5e275806-0022-5a40-8c48-d51926685b45
+
+	column fecha_hora
+		dataType: dateTime
+		lineageTag: 6e688574-37b4-5339-9984-edef94d82145
+		summarizeBy: none
+		sourceColumn: fecha_hora
+
+		annotation SummarizationSetBy = User
+
+	column fuente
+		dataType: string
+		lineageTag: e720f30b-8503-55f3-b6a3-45a61d7e941f
+		summarizeBy: none
+		sourceColumn: fuente
+
+		annotation SummarizationSetBy = User
+
+	column archivo
+		dataType: string
+		lineageTag: 550a4ca5-cf58-51cf-afe6-166c537661de
+		summarizeBy: none
+		sourceColumn: archivo
+
+		annotation SummarizationSetBy = User
+
+	column metodo_obtencion
+		dataType: string
+		lineageTag: c801cb36-dbbb-512c-9699-cda88e10d0fc
+		summarizeBy: none
+		sourceColumn: metodo_obtencion
+
+		annotation SummarizationSetBy = User
+
+	column pagina_origen
+		dataType: string
+		lineageTag: c6a2c748-e8ea-5d42-a355-d32332839eee
+		summarizeBy: none
+		sourceColumn: pagina_origen
+
+		annotation SummarizationSetBy = User
+
+	column url
+		dataType: string
+		lineageTag: b22b9734-75ef-5cd4-a87f-9b60b4c145c7
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = User
+
+	column estado
+		dataType: string
+		lineageTag: f5403b4a-448e-50e9-a96c-542c061c25a2
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = User
+
+	column bytes
+		dataType: int64
+		lineageTag: 68a5fda6-fe80-5861-a1b0-b447f885fbf9
+		summarizeBy: none
+		sourceColumn: bytes
+
+		annotation SummarizationSetBy = User
+
+	column filas
+		dataType: int64
+		lineageTag: 989dde8d-7bd6-5fbd-b405-97f525785b80
+		summarizeBy: none
+		sourceColumn: filas
+
+		annotation SummarizationSetBy = User
+
+	column segundos
+		dataType: double
+		lineageTag: 19306a46-084f-5e64-b59e-a55395cdfba8
+		summarizeBy: none
+		sourceColumn: segundos
+
+		annotation SummarizationSetBy = User
+
+	column mb_por_segundo
+		dataType: double
+		lineageTag: d7678387-571f-57ac-8fa8-51eaca5b6e18
+		summarizeBy: none
+		sourceColumn: mb_por_segundo
+
+		annotation SummarizationSetBy = User
+
+	column sha256
+		dataType: string
+		lineageTag: fd967a26-1852-543b-967b-d8956bc6a122
+		summarizeBy: none
+		sourceColumn: sha256
+
+		annotation SummarizationSetBy = User
+
+	column ultima_modificacion_servidor
+		dataType: string
+		lineageTag: df5fc3b1-44ab-50a1-b7e5-70dd06bbef07
+		summarizeBy: none
+		sourceColumn: ultima_modificacion_servidor
+
+		annotation SummarizationSetBy = User
+
+	column detalle
+		dataType: string
+		lineageTag: 9e0e0ab6-64ac-5fa8-8c0f-ec922bef3933
+		summarizeBy: none
+		sourceColumn: detalle
+
+		annotation SummarizationSetBy = User
+
+	column run_id
+		dataType: string
+		lineageTag: 29588c82-354d-5a38-b746-ac5a66c77e79
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = User
+
+	partition ingesta_carga = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\audit\ingesta_carga"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Table.AddColumn(Parquet, "run_id", each Text.BetweenDelimiters([Folder Path], "run_id=", "\"), type text),
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"run_id", "Datos"}), "Datos", {"fecha_hora", "fuente", "archivo", "metodo_obtencion", "pagina_origen", "url", "estado", "bytes", "filas", "segundos", "mb_por_segundo", "sha256", "ultima_modificacion_servidor", "detalle"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"fecha_hora", type datetime}, {"fuente", type text}, {"archivo", type text}, {"metodo_obtencion", type text}, {"pagina_origen", type text}, {"url", type text}, {"estado", type text}, {"bytes", Int64.Type}, {"filas", Int64.Type}, {"segundos", type number}, {"mb_por_segundo", type number}, {"sha256", type text}, {"ultima_modificacion_servidor", type text}, {"detalle", type text}, {"run_id", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

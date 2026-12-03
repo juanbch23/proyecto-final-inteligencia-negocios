@@ -1,0 +1,105 @@
+table dim_indicador
+	lineageTag: a81edc3a-3641-5396-82a6-efc2a884862c
+
+	column indicador_id
+		dataType: string
+		lineageTag: c4c4c0ed-8746-5db5-a64a-54a5b2d449a7
+		summarizeBy: none
+		sourceColumn: indicador_id
+
+		annotation SummarizationSetBy = User
+
+	column nombre
+		dataType: string
+		lineageTag: 1c4f1e11-84fe-5ead-8c6f-3289a4373ba9
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = User
+
+	column tipo
+		dataType: string
+		lineageTag: 409e1da5-7a96-5cff-bda5-97bc98e7a1ad
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = User
+
+	column fuente
+		dataType: string
+		lineageTag: 3656c718-415a-5a8f-a1d0-2a32abf2e547
+		summarizeBy: none
+		sourceColumn: fuente
+
+		annotation SummarizationSetBy = User
+
+	column direccion
+		dataType: string
+		lineageTag: 33092932-b31f-5d08-b480-72fe74874a6e
+		summarizeBy: none
+		sourceColumn: direccion
+
+		annotation SummarizationSetBy = User
+
+	column meta
+		dataType: string
+		lineageTag: a6226455-3a95-5bc6-85ab-705a648e0392
+		summarizeBy: none
+		sourceColumn: meta
+
+		annotation SummarizationSetBy = User
+
+	column meta_fija
+		dataType: double
+		lineageTag: 135659c9-7969-58a4-9407-297ee012b749
+		summarizeBy: none
+		sourceColumn: meta_fija
+
+		annotation SummarizationSetBy = User
+
+	column formato
+		dataType: string
+		lineageTag: cbe8a19c-c3d7-5dec-b297-71ed48194b6f
+		summarizeBy: none
+		sourceColumn: formato
+
+		annotation SummarizationSetBy = User
+
+	column anio_modo
+		dataType: string
+		lineageTag: 047c413a-377a-5ce7-bda8-e5cb1d67d076
+		summarizeBy: none
+		sourceColumn: anio_modo
+
+		annotation SummarizationSetBy = User
+
+	column anio_ref
+		dataType: int64
+		lineageTag: 87f46b64-3097-5e69-a2c9-f24c018cccd6
+		summarizeBy: none
+		sourceColumn: anio_ref
+
+		annotation SummarizationSetBy = User
+
+	column formula
+		dataType: string
+		lineageTag: 35613459-b7af-5203-889d-1d79cce81671
+		summarizeBy: none
+		sourceColumn: formula
+
+		annotation SummarizationSetBy = User
+
+	partition dim_indicador = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\dim_indicador"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"indicador_id", "nombre", "tipo", "fuente", "direccion", "meta", "meta_fija", "formato", "anio_modo", "anio_ref", "formula"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"indicador_id", type text}, {"nombre", type text}, {"tipo", type text}, {"fuente", type text}, {"direccion", type text}, {"meta", type text}, {"meta_fija", type number}, {"formato", type text}, {"anio_modo", type text}, {"anio_ref", Int64.Type}, {"formula", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

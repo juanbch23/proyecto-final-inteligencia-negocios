@@ -1,0 +1,137 @@
+table fact_siaf_muni_anio
+	lineageTag: 8f927e73-803d-5135-9036-156efc951b55
+
+	column ubigeo
+		dataType: string
+		lineageTag: 29287845-ef32-52c9-94f2-21c294b7f0b6
+		summarizeBy: none
+		sourceColumn: ubigeo
+
+		annotation SummarizationSetBy = User
+
+	column sec_ejec
+		dataType: string
+		lineageTag: 3e5e3973-8108-538f-b77c-a2e960c1acb4
+		summarizeBy: none
+		sourceColumn: sec_ejec
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		lineageTag: 6c22844a-eaa4-5bd4-a095-8a34a391f4c8
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column ejecutora_nombre
+		dataType: string
+		lineageTag: 1e4e946f-f032-5142-991d-59ba64a54fc3
+		summarizeBy: none
+		sourceColumn: ejecutora_nombre
+
+		annotation SummarizationSetBy = User
+
+	column pia
+		dataType: double
+		lineageTag: 45a98ca4-dc6a-5021-aead-f69a339804b7
+		summarizeBy: none
+		sourceColumn: pia
+
+		annotation SummarizationSetBy = User
+
+	column pim
+		dataType: double
+		lineageTag: e61a1fc1-75d7-5b44-9f1a-07e8ca841797
+		summarizeBy: none
+		sourceColumn: pim
+
+		annotation SummarizationSetBy = User
+
+	column recaudado
+		dataType: double
+		lineageTag: 05c29d3b-c326-5d80-8b8d-36b2bd8a636f
+		summarizeBy: none
+		sourceColumn: recaudado
+
+		annotation SummarizationSetBy = User
+
+	column pia_sf
+		dataType: double
+		lineageTag: b76a280e-ba1d-5ac9-a4c4-6f97b3e073c6
+		summarizeBy: none
+		sourceColumn: pia_sf
+
+		annotation SummarizationSetBy = User
+
+	column pim_sf
+		dataType: double
+		lineageTag: f267414d-2797-5620-8847-834e08147805
+		summarizeBy: none
+		sourceColumn: pim_sf
+
+		annotation SummarizationSetBy = User
+
+	column recaudado_sf
+		dataType: double
+		lineageTag: f43b53d6-e74b-5a7f-a778-1f5a602a2ebe
+		summarizeBy: none
+		sourceColumn: recaudado_sf
+
+		annotation SummarizationSetBy = User
+
+	column recaudado_predial_siaf
+		dataType: double
+		lineageTag: 2520b296-5bf5-59e2-975d-a9e9844888fb
+		summarizeBy: none
+		sourceColumn: recaudado_predial_siaf
+
+		annotation SummarizationSetBy = User
+
+	column anio_parcial
+		dataType: boolean
+		lineageTag: 89ee6170-c6a2-5c82-9cc8-1b3a6e37bb75
+		summarizeBy: none
+		sourceColumn: anio_parcial
+
+		annotation SummarizationSetBy = User
+
+	column mes_max
+		dataType: int64
+		lineageTag: 01f5b87c-6bf7-599b-a05f-1a92ef320717
+		summarizeBy: none
+		sourceColumn: mes_max
+
+		annotation SummarizationSetBy = User
+
+	column tipo_muni
+		dataType: string
+		lineageTag: 0239007b-4f9a-52be-9654-28ecf985c7bd
+		summarizeBy: none
+		sourceColumn: tipo_muni
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 63254d7b-8f73-5d0d-8bfb-17213d7bd7ee
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	partition fact_siaf_muni_anio = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\fact_siaf_muni_anio"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"ubigeo", "sec_ejec", "anio", "ejecutora_nombre", "pia", "pim", "recaudado", "pia_sf", "pim_sf", "recaudado_sf", "recaudado_predial_siaf", "anio_parcial", "mes_max", "tipo_muni", "categoria"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"ubigeo", type text}, {"sec_ejec", type text}, {"anio", Int64.Type}, {"ejecutora_nombre", type text}, {"pia", type number}, {"pim", type number}, {"recaudado", type number}, {"pia_sf", type number}, {"pim_sf", type number}, {"recaudado_sf", type number}, {"recaudado_predial_siaf", type number}, {"anio_parcial", type logical}, {"mes_max", Int64.Type}, {"tipo_muni", type text}, {"categoria", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

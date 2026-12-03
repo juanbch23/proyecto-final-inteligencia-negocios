@@ -1,0 +1,137 @@
+table dim_municipalidad
+	lineageTag: 08c8db6f-ea3e-5d22-b6a0-3488d7af06d7
+
+	column sec_ejec
+		dataType: string
+		lineageTag: b83da388-722a-5968-b66e-4b9eb52dba3e
+		summarizeBy: none
+		sourceColumn: sec_ejec
+
+		annotation SummarizationSetBy = User
+
+	column ubigeo
+		dataType: string
+		lineageTag: daaa1cbc-6144-57e3-a18e-ff01bf29d01c
+		summarizeBy: none
+		sourceColumn: ubigeo
+
+		annotation SummarizationSetBy = User
+
+	column tipomuni
+		dataType: int64
+		lineageTag: 030395c3-d678-5ddb-82a6-e105ad34485d
+		summarizeBy: none
+		sourceColumn: tipomuni
+
+		annotation SummarizationSetBy = User
+
+	column tipo_muni
+		dataType: string
+		lineageTag: d5327b19-8e76-5c4d-8d9e-44324d36bbb1
+		summarizeBy: none
+		sourceColumn: tipo_muni
+
+		annotation SummarizationSetBy = User
+
+	column departamento
+		dataType: string
+		lineageTag: 361e3d03-da4c-543b-9578-18e38732c4cd
+		summarizeBy: none
+		sourceColumn: departamento
+
+		annotation SummarizationSetBy = User
+
+	column provincia
+		dataType: string
+		lineageTag: 450f2dd8-f345-558a-876d-c4ed001a3825
+		summarizeBy: none
+		sourceColumn: provincia
+
+		annotation SummarizationSetBy = User
+
+	column distrito
+		dataType: string
+		lineageTag: 7225aa48-37ff-57a8-94fa-afe3548b2f17
+		summarizeBy: none
+		sourceColumn: distrito
+
+		annotation SummarizationSetBy = User
+
+	column en_renamu
+		dataType: boolean
+		lineageTag: d0fc7ca6-d79b-56d5-b67a-d260e570f709
+		summarizeBy: none
+		sourceColumn: en_renamu
+
+		annotation SummarizationSetBy = User
+
+	column ejecutora_nombre
+		dataType: string
+		lineageTag: 4afec53a-670c-51b7-bff6-c969eae53cf7
+		summarizeBy: none
+		sourceColumn: ejecutora_nombre
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: b3a1800d-d46f-540a-a51e-3ef4d3abf3e5
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column fuente_categoria
+		dataType: string
+		lineageTag: 5ca9f36e-c698-5334-9fe5-97357e90e8ea
+		summarizeBy: none
+		sourceColumn: fuente_categoria
+
+		annotation SummarizationSetBy = User
+
+	column n_sec_ejec_ubigeo
+		dataType: int64
+		lineageTag: 83e6f5b3-9f71-5598-bd4d-656e20073fb7
+		summarizeBy: none
+		sourceColumn: n_sec_ejec_ubigeo
+
+		annotation SummarizationSetBy = User
+
+	column en_sismepre
+		dataType: boolean
+		lineageTag: 4750d600-437e-5016-9ce3-4463baa1c1a0
+		summarizeBy: none
+		sourceColumn: en_sismepre
+
+		annotation SummarizationSetBy = User
+
+	column en_siaf
+		dataType: boolean
+		lineageTag: 09605492-865f-569d-908f-ad6e66778167
+		summarizeBy: none
+		sourceColumn: en_siaf
+
+		annotation SummarizationSetBy = User
+
+	column cod_departamento
+		dataType: string
+		lineageTag: 8432e4cd-c750-52be-9fce-774087ef7be7
+		summarizeBy: none
+		sourceColumn: cod_departamento
+
+		annotation SummarizationSetBy = User
+
+	partition dim_municipalidad = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\dim_municipalidad"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"sec_ejec", "ubigeo", "tipomuni", "tipo_muni", "departamento", "provincia", "distrito", "en_renamu", "ejecutora_nombre", "categoria", "fuente_categoria", "n_sec_ejec_ubigeo", "en_sismepre", "en_siaf", "cod_departamento"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"sec_ejec", type text}, {"ubigeo", type text}, {"tipomuni", Int64.Type}, {"tipo_muni", type text}, {"departamento", type text}, {"provincia", type text}, {"distrito", type text}, {"en_renamu", type logical}, {"ejecutora_nombre", type text}, {"categoria", type text}, {"fuente_categoria", type text}, {"n_sec_ejec_ubigeo", Int64.Type}, {"en_sismepre", type logical}, {"en_siaf", type logical}, {"cod_departamento", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

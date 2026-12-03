@@ -1,0 +1,86 @@
+table ingesta_ultima
+	lineageTag: 4f3ec074-4884-5d8f-a401-2b31a7906fda
+
+	column fuente
+		dataType: string
+		lineageTag: e4473316-216e-5960-81c6-520572540eaa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [fuente]
+
+		annotation SummarizationSetBy = User
+
+	column archivo
+		dataType: string
+		lineageTag: 0a4af8c7-a146-5d18-aa14-0ec97ff1ea2d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [archivo]
+
+		annotation SummarizationSetBy = User
+
+	column metodo
+		dataType: string
+		lineageTag: 2ded0f0a-5de5-5124-8f4b-c676c3bbab5e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [metodo]
+
+		annotation SummarizationSetBy = User
+
+	column estado
+		dataType: string
+		lineageTag: 428a4bcb-dcfc-5174-a822-85faa8cd7e30
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [estado]
+
+		annotation SummarizationSetBy = User
+
+	column MB
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 77be0549-8cc0-5fe9-b35b-3e72f9661f2c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MB]
+
+		annotation SummarizationSetBy = User
+
+	column filas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 38d0bbf4-47f5-5017-b94f-c59dde26d31a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [filas]
+
+		annotation SummarizationSetBy = User
+
+	column segundos
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 0b009e10-67ef-5132-9322-8f61d93c68a1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [segundos]
+
+		annotation SummarizationSetBy = User
+
+	column sha256
+		dataType: string
+		lineageTag: 422a3354-6799-5e7f-9fbf-15e8ce687ac7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [sha256]
+
+		annotation SummarizationSetBy = User
+
+	partition ingesta_ultima = calculated
+		mode: import
+		source =
+				VAR ej = FILTER(ingesta_ejecuciones, ingesta_ejecuciones[resultado] <> "SOLO_DESCUBRIMIENTO")
+				VAR ultimo = MAXX(TOPN(1, ej, ingesta_ejecuciones[inicio], DESC), ingesta_ejecuciones[run_id])
+				RETURN SELECTCOLUMNS(FILTER(ingesta_carga, ingesta_carga[run_id] = ultimo), "fuente", ingesta_carga[fuente], "archivo", ingesta_carga[archivo], "metodo", ingesta_carga[metodo_obtencion], "estado", ingesta_carga[estado], "MB", ROUND(ingesta_carga[bytes] / 1000000, 1), "filas", ingesta_carga[filas], "segundos", ingesta_carga[segundos], "sha256", LEFT(ingesta_carga[sha256], 12))
+
+	annotation PBI_Id = 5a4b7029c6765e83baf881e481080584

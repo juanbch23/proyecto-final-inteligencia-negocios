@@ -1,0 +1,145 @@
+table fact_indicador_muni
+	lineageTag: ff4e5021-2e41-5f07-b6da-6f28c0098df0
+
+	column indicador_id
+		dataType: string
+		lineageTag: af131c10-de84-5c04-bf1b-13fe8c62e99f
+		summarizeBy: none
+		sourceColumn: indicador_id
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		lineageTag: a09fd3df-64ec-5358-a75c-77e14635e4fb
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: e1668750-39da-58bb-8146-927140e3a338
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column ubigeo
+		dataType: string
+		lineageTag: bca59364-273a-5bed-a1da-d4937364d9d9
+		summarizeBy: none
+		sourceColumn: ubigeo
+
+		annotation SummarizationSetBy = User
+
+	column sec_ejec
+		dataType: string
+		lineageTag: 8ae48548-ba78-560b-b7aa-a534a9a99a97
+		summarizeBy: none
+		sourceColumn: sec_ejec
+
+		annotation SummarizationSetBy = User
+
+	column tipo_muni
+		dataType: string
+		lineageTag: 709f3f29-03f1-5006-9323-418161dc4595
+		summarizeBy: none
+		sourceColumn: tipo_muni
+
+		annotation SummarizationSetBy = User
+
+	column valor
+		dataType: double
+		lineageTag: 5ff5f615-70c7-5fdf-863a-325030186ba8
+		summarizeBy: none
+		sourceColumn: valor
+
+		annotation SummarizationSetBy = User
+
+	column numerador
+		dataType: double
+		lineageTag: 18dd89e3-f55b-5d09-ab40-478683c78390
+		summarizeBy: none
+		sourceColumn: numerador
+
+		annotation SummarizationSetBy = User
+
+	column denominador
+		dataType: double
+		lineageTag: a0eaf2eb-dcac-5020-8449-07a5c9300307
+		summarizeBy: none
+		sourceColumn: denominador
+
+		annotation SummarizationSetBy = User
+
+	column valido
+		dataType: boolean
+		lineageTag: 7e2cb563-00af-5473-b0dd-ba1e26854db7
+		summarizeBy: none
+		sourceColumn: valido
+
+		annotation SummarizationSetBy = User
+
+	column motivo_exclusion
+		dataType: string
+		lineageTag: 710c4235-f17f-565b-94f3-70d8871edd5c
+		summarizeBy: none
+		sourceColumn: motivo_exclusion
+
+		annotation SummarizationSetBy = User
+
+	column meta_C
+		dataType: double
+		lineageTag: e3bcd5e1-4fd3-5267-bfac-6be175247e6b
+		summarizeBy: none
+		sourceColumn: meta_C
+
+		annotation SummarizationSetBy = User
+
+	column pot_P
+		dataType: double
+		lineageTag: b7491e00-0e05-5575-915f-10a03209676b
+		summarizeBy: none
+		sourceColumn: pot_P
+
+		annotation SummarizationSetBy = User
+
+	column latencia
+		dataType: double
+		lineageTag: f6abf02c-66f1-5796-9884-25da16f748a5
+		summarizeBy: none
+		sourceColumn: latencia
+
+		annotation SummarizationSetBy = User
+
+	column indice_potencialidad
+		dataType: double
+		lineageTag: 5a257c4f-f9d8-5650-b5cb-5c6da635cfe6
+		summarizeBy: none
+		sourceColumn: indice_potencialidad
+
+		annotation SummarizationSetBy = User
+
+	column semaforo
+		dataType: string
+		lineageTag: a09b62e4-ae7b-5c85-832a-c215cf42824c
+		summarizeBy: none
+		sourceColumn: semaforo
+
+		annotation SummarizationSetBy = User
+
+	partition fact_indicador_muni = m
+		mode: import
+		source =
+				let
+				    Archivos = Folder.Files(RutaProyecto & "\data\gold\fact_indicador_muni"),
+				    Parquet = Table.SelectRows(Archivos, each Text.Lower([Extension]) = ".parquet" and not Text.StartsWith([Name], ".")),
+				    ConCorrida = Parquet,
+				    ConDatos = Table.AddColumn(ConCorrida, "Datos", each Parquet.Document([Content])),
+				    Expandida = Table.ExpandTableColumn(Table.SelectColumns(ConDatos, {"Datos"}), "Datos", {"indicador_id", "anio", "categoria", "ubigeo", "sec_ejec", "tipo_muni", "valor", "numerador", "denominador", "valido", "motivo_exclusion", "meta_C", "pot_P", "latencia", "indice_potencialidad", "semaforo"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"indicador_id", type text}, {"anio", Int64.Type}, {"categoria", type text}, {"ubigeo", type text}, {"sec_ejec", type text}, {"tipo_muni", type text}, {"valor", type number}, {"numerador", type number}, {"denominador", type number}, {"valido", type logical}, {"motivo_exclusion", type text}, {"meta_C", type number}, {"pot_P", type number}, {"latencia", type number}, {"indice_potencialidad", type number}, {"semaforo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,49 @@
+table 'Sel Práctica D4'
+	lineageTag: 0339dcf3-e958-5ce5-9c17-f1282ad3e07c
+
+	column fuente
+		dataType: string
+		isHidden
+		lineageTag: 51595da0-ddc5-5959-8a74-21200cc99e10
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [fuente]
+
+		annotation SummarizationSetBy = User
+
+	column practica
+		dataType: string
+		isHidden
+		lineageTag: 84b51c76-da72-50aa-9cdd-fc4bdea5d549
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [practica]
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		isHidden
+		lineageTag: f3c5abb1-0df1-5071-89b3-2d7c5f1d4e1b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [etiqueta]
+
+		annotation SummarizationSetBy = User
+
+	column opcion
+		dataType: string
+		lineageTag: 5d846497-221c-5bd6-832e-043711031847
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [opcion]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sel Práctica D4' = calculated
+		mode: import
+		source =
+				VAR p = DISTINCT(SELECTCOLUMNS(FILTER(mart_practicas_capacidad, mart_practicas_capacidad[tipo_muni] = "Todos"), "fuente", mart_practicas_capacidad[fuente], "practica", mart_practicas_capacidad[practica], "etiqueta", mart_practicas_capacidad[etiqueta]))
+				RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta])
+
+	annotation PBI_Id = e659e067021f5339bc69bb1dc34dde16

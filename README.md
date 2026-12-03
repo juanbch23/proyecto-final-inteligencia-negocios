@@ -66,8 +66,20 @@ notebooks/dashboards/dashboard_5_capacidad_cobranza.html        3.6–3.8  ¿La 
 notebooks/dashboards/dashboard_6_calidad_datos.html             calidad de datos, auditoría e ingesta
 ```
 Cada HTML trae sus datos dentro (y en el `.json` del mismo nombre); los filtros de año y categoría
-recalculan los KPI y los gráficos. La capa gold (`data/gold/*`, Parquet) también se puede abrir desde
-Power BI (Obtener datos → Carpeta / Parquet).
+recalculan los KPI y los gráficos.
+
+**Power BI** (los mismos 6 dashboards, conectados a `data/gold` y `data/audit`):
+```powershell
+powershell -ExecutionPolicy Bypass -File powerbibrir_powerbi.ps1 -actualizar
+```
+El script escribe la carpeta del proyecto **de esa PC** en el parámetro `RutaProyecto` del modelo, abre
+`powerbi/Recaudacion_Municipal.pbip` (Power BI Desktop de Microsoft Store o el instalador clásico) y
+carga los datos. Sin `-actualizar` solo abre: luego pulsar **Inicio → Actualizar**. No hace falta correr
+el pipeline: `data/gold` y los controles de calidad vienen en el repo.
+Todos los filtros (año, categoría, indicador, práctica, grupo, capa) son segmentadores en la cabecera
+de cada página y recalculan tarjetas, gráficos y tablas. Abrirlo directo con doble clic también
+funciona si el proyecto está en la misma ruta que la última vez que se ejecutó el script.
+Para regenerar el `.pbip` después de cambiar gold: `python powerbi/generar_powerbi.py`.
 
 ### 4. Paso a paso manual (sin el script)
 ```powershell
@@ -100,6 +112,10 @@ indicadores RENAMU 3.2–3.4 y prácticas por categoría, cobranza 3.5 por año 
 terciles 3.8, cobertura de categorías y que el HTML muestre exactamente el JSON.
 Última corrida: **985 de 985 controles cuadran**. Sale con código 1 si algo no cuadra y lo lista.
 
+`tests/verificar_powerbi.py` (con el `.pbip` abierto en Power BI Desktop) consulta el modelo con DAX,
+simulando **cada opción de cada filtro**, y lo compara con los JSON de los dashboards HTML.
+Última corrida: **9224 de 9224 controles cuadran** (detalle en `data/audit/verificacion_powerbi.csv`).
+
 Prueba sin datos reales (datos sintéticos, ~5 min):
 ```bash
 docker compose exec recaudacion-municipal bash -lc "python tests/smoke_test.py"
@@ -121,7 +137,8 @@ src/recaudacion/
   dash_datos.py              lectura de gold para los dashboards (tablas y columnas fijas)
 scripts/run_pipeline.py      ejecuta las capas
 notebooks/                   01_bronze … 04_auditoria · dashboards/ (generar_dashboards.py, HTML, D1–D6.ipynb)
-tests/                       verificar_cifras.py (verificación independiente) · smoke_test.py
+tests/                       verificar_cifras.py (verificación independiente) · verificar_powerbi.py · smoke_test.py
+powerbi/                     Recaudacion_Municipal.pbip (6 páginas) · abrir_powerbi.ps1 · generar_powerbi.py
 docs/                        DECISIONES.md (qué se corrigió y reglas) · AUDITORIA.md
 compose.yml · ejecutar_todo.ps1
 data/{raw,bronze,silver,gold,audit,quarantine}

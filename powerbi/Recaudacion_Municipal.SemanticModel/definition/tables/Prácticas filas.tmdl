@@ -1,0 +1,49 @@
+table 'Prácticas filas'
+	lineageTag: 0d5cb10a-4646-50fa-972c-118b3c65adcc
+
+	column fuente
+		dataType: string
+		isHidden
+		lineageTag: 53a9ec4f-8810-5a06-99a5-9cb1e392ee07
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [fuente]
+
+		annotation SummarizationSetBy = User
+
+	column practica
+		dataType: string
+		isHidden
+		lineageTag: a99d7f69-20d5-5e31-b840-ef74c3bab4b7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [practica]
+
+		annotation SummarizationSetBy = User
+
+	column etiqueta
+		dataType: string
+		isHidden
+		lineageTag: f3815fa2-60be-518c-8153-f7f2fd08e73d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [etiqueta]
+
+		annotation SummarizationSetBy = User
+
+	column opcion
+		dataType: string
+		lineageTag: ced45643-1a6c-5323-8751-4c5d502f2730
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [opcion]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Prácticas filas' = calculated
+		mode: import
+		source =
+				VAR p = DISTINCT(SELECTCOLUMNS(FILTER(mart_practicas_capacidad, mart_practicas_capacidad[tipo_muni] = "Todos"), "fuente", mart_practicas_capacidad[fuente], "practica", mart_practicas_capacidad[practica], "etiqueta", mart_practicas_capacidad[etiqueta]))
+				RETURN ADDCOLUMNS(p, "opcion", [fuente] & " · " & [etiqueta])
+
+	annotation PBI_Id = dbd82796d3a55911a03244ab6dacf0cd

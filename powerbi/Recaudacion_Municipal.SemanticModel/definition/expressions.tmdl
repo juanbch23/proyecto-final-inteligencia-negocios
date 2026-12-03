@@ -1,0 +1,6 @@
+expression RutaProyecto = "C:\Users\Juan\Repositorios\inteligenciaNegocios\proyectoquehicieron\Recaudacion_municipal\Recaudacion_municipal" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d9528697-9c93-5ca0-8e1d-78cd0356a573
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navegación
